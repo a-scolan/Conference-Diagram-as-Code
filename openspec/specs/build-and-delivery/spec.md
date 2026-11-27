@@ -9,8 +9,8 @@ Cette spécification définit l'infrastructure logicielle d'exécution locale, d
 Un serveur Node.js / Express minimal (`presentation/server.js`) doit servir la présentation sur `http://localhost:4000/` pour contourner les blocages de sécurité des navigateurs (notamment Firefox et Chrome) qui interdisent l'inclusion d'iframes locales sous protocole `file://`.
 
 #### Scenario: Démarrage standard du serveur local
-- **WHEN** L'utilisateur lance `npm start` dans le répertoire `presentation/`
-- **THEN** Le cycle de vie npm déclenche d'abord `prestart` (`npm run build`) pour générer les QR codes, compiler les modèles LikeC4 et assembler le deck modulaire dans `presentation/public/`, puis lance le serveur Express qui sert les fichiers statiques depuis `presentation/public` avec `index: 'presentation-diagram-as-code.html'` et résout automatiquement les extensions HTML.
+- **WHEN** L'utilisateur lance `pnpm start` dans le répertoire `presentation/`
+- **THEN** Le cycle de vie des scripts déclenche d'abord `prestart` (`pnpm run build`) pour générer les QR codes, compiler les modèles LikeC4 et assembler le deck modulaire dans `presentation/public/`, puis lance le serveur Express qui sert les fichiers statiques depuis `presentation/public` avec `index: 'presentation-diagram-as-code.html'` et résout automatiquement les extensions HTML.
 
 #### Scenario: Gestion du conflit de port
 - **WHEN** Le port demandé est déjà occupé par un autre processus (`EADDRINUSE`)
@@ -22,7 +22,7 @@ Un serveur Node.js / Express minimal (`presentation/server.js`) doit servir la p
 Le script `presentation/build-single-assets.js` doit orchestrer la compilation des modèles LikeC4 source (`coffee-v1`, `coffee-v2`) en bundles HTML autonomes déposés dans le dossier des assets publics.
 
 #### Scenario: Exécution de la commande de build LikeC4
-- **WHEN** La commande `npm run build` est invoquée dans `presentation/`
+- **WHEN** La commande `pnpm run build` est invoquée dans `presentation/`
 - **THEN** Le script vérifie la présence du binaire LikeC4 dans `node_modules/likec4/bin/likec4.mjs`, purge les anciens dossiers de destination dans `presentation/public/assets/`, compile chaque projet avec les drapeaux `--output-single-file` et `--use-hash-history`, et duplique `index.html` en `404.html` pour compatibilité SPA.
 
 ---
@@ -32,7 +32,7 @@ Le dépôt doit comporter un workflow GitHub Actions (`.github/workflows/github-
 
 #### Scenario: Push sur la branche principale
 - **WHEN** Un commit est poussé sur la branche `main` ou que le workflow est déclenché manuellement (`workflow_dispatch`)
-- **THEN** L'environnement exécute `npm install` et `npm run build` dans le sous-dossier `presentation/`, configure les pages GitHub, téléverse le contenu de `presentation/public` et déploie le site avec accès direct en HTTPS.
+- **THEN** L'environnement installe pnpm (version épinglée par `packageManager` dans `presentation/package.json`), exécute `pnpm install --frozen-lockfile` et `pnpm run build` dans le sous-dossier `presentation/`, configure les pages GitHub, téléverse le contenu de `presentation/public` et déploie le site avec accès direct en HTTPS.
 
 ---
 
@@ -49,11 +49,11 @@ Des scripts en shell (`publish-likec4-presentation.sh`) et PowerShell (`publish-
 Le système de build du projet DOIT (SHALL) fournir un mécanisme d'assemblage automatisé transformant les fichiers sources modulaires (templates de diapositives, modules JavaScript, styles CSS) en une page HTML finale distribuable dans `presentation/public/presentation-diagram-as-code.html`.
 
 #### Scenario: Compilation du diaporama complet
-- **WHEN** La commande `npm run build:deck` est exécutée
+- **WHEN** La commande `pnpm run build:deck` est exécutée
 - **THEN** Le pipeline compile les modules JavaScript, injecte les fragments de diapositives ordonnés, fusionne les feuilles de style CSS et génère le fichier HTML autonome dans le répertoire de publication sans erreur.
 
 #### Scenario: Mode développement avec rechargement à chaud
-- **WHEN** Le développeur lance `npm run dev:deck`
+- **WHEN** Le développeur lance `pnpm run dev:deck`
 - **THEN** Un serveur de développement local surveille les modifications apportées aux diapositives et aux styles pour rafraîchir instantanément la présentation dans le navigateur sans rechargement complet manuel.
 
 ---

@@ -578,6 +578,46 @@
 
   /* --- slides.css --- */
 /* ============ SLIDE TYPE: TITLE ============ */
+  .model-state-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .model-state-controls .code-stepper__btn {
+    font-size: 18px;
+    padding: 8px 16px;
+    min-height: 40px;
+  }
+  .model-diff-legend {
+    display: none;
+    align-items: center;
+    gap: 16px;
+    margin-left: 12px;
+    font-size: 18px;
+  }
+  .slide--model-diff[data-active-step="3"] .model-diff-legend {
+    display: inline-flex;
+  }
+  .model-diff-legend span {
+    padding: 4px 8px;
+    border: 2px solid var(--green);
+    border-radius: 4px;
+  }
+  .model-diff-legend span + span {
+    border-color: #d97706;
+  }
+  .slide--model-diff .slide__body,
+  .slide--guided-flow .slide__body {
+    font-size: clamp(18px, 2vw, 28px);
+    margin: 10px 0;
+    max-width: none;
+  }
+  .slide--model-diff .embed-wrap,
+  .slide--guided-flow .embed-wrap {
+    width: 100%;
+    min-height: 0;
+  }
   .slide--title {
     justify-content: center;
     align-items: center;
@@ -1905,11 +1945,12 @@
   .slide--outro {
     padding: clamp(24px, 4vh, 60px) clamp(24px, 4vw, 72px);
   }
-  .slide--outro .slide__inner {
+  .slide--content.slide--outro .slide__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-    gap: clamp(24px, 3.5vw, 60px);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: clamp(16px, 2.4vw, 36px);
+    align-items: stretch;
     width: 100%;
     max-width: min(100%, 1400px);
     margin: 0 auto;
@@ -1918,7 +1959,12 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
+    align-self: center;
+    grid-column: 2;
+    grid-row: 1 / span 3;
     min-width: 0;
+    text-align: center;
   }
   .slide--outro .slide__heading {
     font-weight: 900;
@@ -1938,6 +1984,7 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+    justify-content: center;
     margin-bottom: clamp(14px, 2.2vh, 24px);
   }
   .slide--outro .outro-speaker p {
@@ -1945,19 +1992,15 @@
     color: var(--text-dim);
     margin: 0;
   }
-  .slide--outro .outro-qr-pane {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-  }
   .outro-qr-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    justify-items: center;
     text-align: center;
-    width: min(100%, 420px);
-    padding: clamp(18px, 2.8vh, 32px) clamp(16px, 2.2vw, 32px);
+    min-width: 0;
+    width: 100%;
+    padding: clamp(12px, 2.2vh, 24px) clamp(8px, 1vw, 16px);
     border-radius: 20px;
     border: 1.5px solid var(--border-bright);
     background: color-mix(in srgb, var(--surface) 88%, transparent 12%);
@@ -1977,17 +2020,22 @@
     height: 4px;
     background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
   }
+  .outro-qr-card--support { grid-column: 1; }
+  .outro-qr-card--feedback { grid-column: 3; }
   .outro-qr__title {
+    align-self: end;
     font-family: var(--font-heading);
-    font-size: calc(clamp(15px, 1.5vw, 20px) + var(--font-bump));
+    font-size: calc(clamp(14px, 1.2vw, 17px) + var(--font-bump));
     font-weight: 700;
     color: var(--text);
-    margin: 0 0 clamp(8px, 1.4vh, 16px) 0;
-    white-space: nowrap;
+    margin: 0 0 clamp(8px, 1.2vh, 14px) 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
     text-align: center;
   }
   .outro-qr-card .qr-spotlight {
-    width: clamp(130px, 14vw, 210px);
+    width: min(100%, clamp(100px, 16vw, 240px));
     aspect-ratio: 1 / 1;
     margin: 0 auto;
     padding: 8px;
@@ -2000,6 +2048,7 @@
     object-fit: contain;
   }
   .outro-qr__url {
+    align-self: start;
     margin-top: clamp(10px, 1.5vh, 16px);
     font-size: calc(clamp(9.5px, 0.85vw, 12px) + var(--font-bump));
     color: var(--accent);
@@ -2025,13 +2074,9 @@
     background: color-mix(in srgb, var(--accent) 15%, transparent 85%);
   }
   @media (max-width: 900px) {
-    .slide--outro .slide__inner {
-      grid-template-columns: 1fr;
-      text-align: center;
-      gap: 20px;
-    }
-    .slide--outro .outro-main {
-      align-items: center;
+    .slide--content.slide--outro .slide__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      column-gap: clamp(8px, 1.5vw, 16px);
     }
   }
   .outro-card .slide__heading {
@@ -3680,6 +3725,16 @@
       height: 100%;
       min-height: 0;
     }
+    .c2-unified__full-view {
+      display: none;
+      margin-inline-start: auto;
+      align-items: center;
+      white-space: nowrap;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    .slide--c2-unified[data-view="likec4"] .c2-unified__full-view { display: inline-flex; }
+    .c2-likec4__source-choice, .c2-likec4__reading { display: none; }
     .slide--c2-unified .c2-unified__view--likec4 .embed-wrap {
       display: flex;
       flex-direction: column;
@@ -3694,6 +3749,137 @@
       height: 100% !important;
       min-height: 100% !important;
       display: block;
+    }
+    @media screen and (min-width: 1600px) and (min-height: 900px) {
+      .slide--c2-unified .c2-likec4__pane--code code { font-size: 20px; }
+    }
+    @media screen and (orientation: landscape) and (max-height: 560px) {
+      .slide--c2-unified .c2-unified__view--likec4 .slide__inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important;
+      }
+      .slide--c2-unified .c2-unified__header .c2-unified__toggle {
+        min-height: 44px !important;
+        font-size: 14px !important;
+      }
+      .c2-unified__full-view { min-height: 44px; }
+      .c2-likec4__pane--embed { --code-preview-chip-line: 0px; }
+      .c2-likec4__pane--embed .slide__code-filename { display: none; }
+      .c2-likec4__source-choice {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        min-height: 44px;
+        font-size: 14px;
+      }
+      .slide--c2-unified .c2-likec4__pane--code { overflow-y: auto !important; }
+      .slide--c2-unified .c2-likec4__pane--code .slide__code-block code {
+        font-size: 14px !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        width: auto;
+      }
+      .c2-likec4__pane--code:not(:has(input:checked)) > .code-preview__frame { display: none !important; }
+      .c2-likec4__pane--code:has(input:checked) .c2-likec4__reading { display: none; }
+      .c2-likec4__reading {
+        display: block;
+        font-size: 16px;
+        line-height: 1.3;
+      }
+      .c2-likec4__reading h3 { margin: 0; font-size: 18px; }
+      .c2-likec4__reading ol { margin: 6px 0 0; padding-left: 1.5em; }
+      .c2-likec4__reading li + li { margin-top: 4px; }
+      .c2-likec4__reading a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--accent);
+      }
+    }
+
+    /* Évolution V1 → V2 : extraits du code à gauche, C2 compact LikeC4 natif à droite. */
+    .evolution__header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .evolution__header > div { flex: 1; min-width: 0; }
+    .evolution__header .slide__label { margin: 0 0 3px; }
+    .evolution__header .slide__heading { max-width: none; margin: 0; }
+    .evolution__full, .evolution__switch {
+      align-items: center;
+      min-height: 44px;
+      font: 600 16px var(--font-body);
+      color: var(--accent);
+    }
+    .evolution__full { display: inline-flex; white-space: nowrap; }
+    .evolution__switch { display: none; }
+    .evolution__excerpts {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 12px 20px;
+      color: var(--text);
+    }
+    .evolution__excerpts article { padding: 12px 0; }
+    .evolution__excerpts article + article { border-top: 1px solid var(--border); }
+    .evolution__excerpts h3, .evolution__excerpts h3 button {
+      margin: 0;
+      font: 700 24px/1.2 var(--font-body);
+      color: var(--text);
+    }
+    .evolution__excerpts h3 button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .evolution__excerpts h3 span { color: var(--accent); font: 600 0.72em var(--font-mono); margin-right: 0.5em; }
+    .evolution__excerpts article:has([aria-expanded="false"]) > div { display: none; }
+    .evolution__excerpts p { margin: 4px 0 10px; font-size: 20px; line-height: 1.4; }
+    .evolution__excerpts pre {
+      margin: 0;
+      padding: 8px 12px;
+      border-inline-start: 3px solid var(--green);
+      background: var(--green-dim);
+      color: var(--code-text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 500 20px/1.4 var(--font-mono);
+    }
+    .evolution__excerpts code { font: inherit; }
+    .evolution__excerpts .evolution__fallback-line { border-color: var(--accent2); background: var(--accent2-dim); }
+    .slide--c2-evolution .embed-wrap iframe { width: 100%; height: 100%; display: block; }
+    @media screen and (orientation: landscape) and (max-height: 560px) {
+      .evolution__header { gap: 12px; margin-bottom: 2px; }
+      .evolution__header .slide__label { display: none; }
+      .evolution__switch {
+        display: inline-flex;
+        padding: 0 12px;
+        border: 1px solid var(--border-bright);
+        border-radius: 6px;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .slide--c2-evolution[data-active-step="all"] .evolution__to-diagram,
+      .slide--c2-evolution:not([data-active-step="all"]) .evolution__to-code { display: none; }
+      .slide--c2-evolution.slide--code-preview .slide__inner { grid-template-columns: minmax(0, 1fr) !important; }
+      .slide--c2-evolution .code-preview__pane { grid-area: 1 / 1; }
+      .slide--c2-evolution[data-active-step="all"] .evolution__source,
+      .slide--c2-evolution:not([data-active-step="all"]) .code-preview__pane--embed { visibility: hidden; }
+      .slide--c2-evolution { --code-preview-chip-line: 0px; }
+      .evolution__source .code-preview__tab-btn { min-height: 44px; font-size: 14px; }
+      .evolution__excerpts { padding: 0 12px; }
+      .evolution__excerpts article { padding: 0; }
+      .evolution__excerpts h3, .evolution__excerpts h3 button { font-size: 18px; }
+      .evolution__excerpts p, .evolution__excerpts pre { font-size: 16px; line-height: 1.3; }
+      .evolution__excerpts p { margin: 2px 0 6px; }
+      .evolution__excerpts pre { margin-bottom: 6px; padding: 4px 8px; }
     }
 
     /* ============ SLIDE TUNING: Live coding launcher/detail ============ */
@@ -5574,6 +5760,77 @@
   }
 }
 
+@media screen and (orientation: portrait) and (max-width: 600px) {
+  .slide--outro {
+    padding: clamp(8px, 2vh, 16px) clamp(12px, 4vw, 20px);
+  }
+  .slide--content.slide--outro .slide__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: 0;
+    row-gap: clamp(6px, 1vh, 10px);
+  }
+  .slide--outro .outro-main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .slide--outro .slide__label {
+    font-size: max(12px, calc(6px + var(--font-bump)));
+    margin-bottom: 4px;
+  }
+  .slide--outro .slide__heading {
+    font-size: calc(26px + var(--font-bump));
+    margin-bottom: 4px;
+  }
+  .slide--outro .slide__subtitle {
+    font-size: calc(10px + var(--font-bump));
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .slide--outro .outro-tags {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .slide--outro .outro-tags .badge {
+    font-size: max(12px, calc(6px + var(--font-bump)));
+    padding: 2px 6px;
+  }
+  .slide--outro .outro-speaker p {
+    font-size: calc(8px + var(--font-bump));
+  }
+  .slide--outro .outro-qr-card {
+    grid-template-columns: minmax(70px, 0.8fr) minmax(0, 2fr);
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    justify-self: center;
+    width: min(100%, 400px);
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .slide--outro .outro-qr-card--support { grid-column: 1; grid-row: 1; }
+  .slide--outro .outro-qr-card--feedback { grid-column: 1; grid-row: 3; }
+  .slide--outro .outro-qr-card .qr-spotlight {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(100%, 88px);
+    padding: 4px;
+  }
+  .slide--outro .outro-qr__title {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: calc(10px + var(--font-bump));
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+  .slide--outro .outro-qr__url {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: max(12px, calc(7px + var(--font-bump)));
+    margin-top: 0;
+    padding: 4px 6px;
+  }
+}
+
 /* ==========================================================================
    MOBILE LANDSCAPE COMPACT RULES (Écran paysage compact <= 560px)
    ========================================================================== */
@@ -6627,9 +6884,10 @@
     padding: clamp(6px, 1.5vh, 12px) clamp(16px, 3vw, 28px) !important;
   }
   .slide--outro .slide__inner {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr) !important;
-    gap: 14px !important;
-    align-items: center !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) !important;
+    column-gap: clamp(6px, 1vw, 14px) !important;
+    row-gap: 0 !important;
+    align-items: stretch !important;
     max-height: 94vh !important;
   }
   .slide--outro .slide__label {
@@ -6657,23 +6915,20 @@
   .slide--outro .outro-speaker p {
     font-size: 10.5px !important;
   }
-  .slide--outro .outro-qr-pane {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-  }
   .slide--outro .outro-qr-card {
-    padding: 6px 10px !important;
+    padding: 6px !important;
     border-radius: 14px !important;
     max-width: 200px !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
   .slide--outro .outro-qr__title {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
     margin: 0 0 4px 0 !important;
+    white-space: normal !important;
   }
   .slide--outro .outro-qr-card .qr-spotlight {
-    width: clamp(65px, 20vh, 85px) !important;
+    width: min(100%, clamp(65px, 20vh, 95px)) !important;
     padding: 3px !important;
   }
   .slide--outro .outro-qr__url {
@@ -6750,7 +7005,7 @@
         <h2 class="slide__heading reveal" style="font-size:clamp(40px,6vw,72px); line-height:0.95; margin:0;">Alexis Scolan</h2>
         <p class="speaker-intro__role reveal">Architecte technique chez <strong style="color:var(--accent);">onepoint</strong></p>
 		<br>
-        <p class="speaker-intro__lead reveal">Aligner l'architecture et le d&eacute;veloppement sur le terrain&nbsp;: des mod&egrave;les versionn&eacute;s, relus en Pull Request et maintenus sans redessiner.</p>
+        <p class="speaker-intro__lead reveal">Concepteur de systèmes adaptatifs et maintenables, j'exerce en tant qu'architecte technique dans le secteur public, pour optimiser le cycle de vie des applications et l'expérience utilisateur.</p>
         <br>
 		<div class="speaker-pill-list reveal">
 			<span class="speaker-pill">Diagram as Code</span>
@@ -7332,89 +7587,77 @@
   </section>
 
   <!-- Slide 17: Évolution du modèle -->
-<section class="slide slide--content slide--code-preview slide--c2-evolution" data-nav="Évolution du modèle" data-split-mode="two-thirds" data-split="two-thirds" data-active-step="all">
-    <p class="slide__label reveal" style="margin-bottom:2px;">V2 &middot; &eacute;volution du mod&egrave;le</p>
-    <h2 class="slide__heading reveal" style="margin-bottom:clamp(8px, 1.4vh, 16px);">L'évolution du diagramme devient indolore</h2>
+<section class="slide slide--content slide--code-preview slide--c2-evolution" data-nav="Évolution du modèle" data-split-mode="half" data-split="third" data-active-step="all">
+    <header class="evolution__header">
+      <div>
+        <p class="slide__label">Évolution du modèle · V1 → V2</p>
+        <h2 class="slide__heading reveal">Commande mobile : ce qui change en V2</h2>
+      </div>
+      <button type="button" class="evolution__switch" aria-controls="evolution-source evolution-diagram" onclick="var slide = this.closest('.slide'); window.deckEngine.setSlideStep(slide, slide.dataset.activeStep === 'all' ? '1' : 'all')">
+        <span class="evolution__to-code">Lire le code</span><span class="evolution__to-diagram">Voir le schéma</span>
+      </button>
+      <a class="evolution__full" href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers" target="_blank" rel="noopener noreferrer">C2 détaillé ↗</a>
+    </header>
     <div class="slide__inner">
-      <div class="code-preview__pane code-preview__pane--code">
+      <div id="evolution-source" class="code-preview__pane code-preview__pane--code evolution__source">
         <div class="code-preview__frame has-tabs reveal">
-          <div class="code-preview__tab-bar" role="tablist" aria-label="Fichiers V2">
-            <button type="button" class="code-preview__tab-btn is-active" role="tab" aria-selected="true" data-tab-target="model" onclick="switchSlideCodeTab(this, 'model')">system-model.c4</button>
-            <button type="button" class="code-preview__tab-btn" role="tab" aria-selected="false" data-tab-target="views" onclick="switchSlideCodeTab(this, 'views')">system-views.c4</button>
-            <span class="code-preview__tab-tag" title="Diff&eacute;renciation visuelle par rapport &agrave; la V1">diff</span>
+          <div class="code-preview__tab-bar" role="tablist" aria-label="Extraits du diff V2">
+            <button type="button" class="code-preview__tab-btn is-active" id="evolution-model-tab" role="tab" aria-selected="true" aria-controls="evolution-model" data-tab-target="model" onclick="switchSlideCodeTab(this, 'model')">system-model.c4</button>
+            <button type="button" class="code-preview__tab-btn" id="evolution-views-tab" role="tab" aria-selected="false" aria-controls="evolution-views" data-tab-target="views" onclick="switchSlideCodeTab(this, 'views')">system-views.c4</button>
           </div>
-          <div class="slide__code-block live-coding__code-block code-preview__tab-content" data-tab-id="model" data-active-step="all">
-            <pre><code><span class="line-ctx"><span class="kw">model</span> {</span>
-<span class="line-add" data-step="1">  <span class="cm">// 1. Système partenaire &amp; application festival</span>
-  festivalSystem = <span class="hl">System_External</span> <span class="str">'Syst&egrave;me Festival'</span> {
-    festivalApp = <span class="hl">Container_MobileApp</span> <span class="str">'Application Festival'</span> { <span class="cm">...</span> }
-    festivalService = <span class="hl">Container_Api</span> <span class="str">'Service Festival'</span> { <span class="cm">...</span> }
-    festivalApp -[<span class="hl">calls</span>]-&gt; festivalService <span class="str">'API mobile festival'</span> { <span class="kw">technology</span> <span class="str">'HTTPS'</span> }
-  }</span>
-<span class="line-ctx">  alefestCoffee = <span class="hl">System_New</span> <span class="str">'AleFest Caf&eacute;'</span> {
-    counterApp = <span class="hl">Container_Spa</span> <span class="str">'Application Comptoir'</span> { <span class="cm">...</span> }
-    baristaScreen = <span class="hl">Container_Spa</span> <span class="str">'&Eacute;cran Barista'</span> { <span class="cm">...</span> }
-    orderService = <span class="hl">Container_Api</span> <span class="str">'Service de Commandes'</span> { <span class="cm">...</span> }
-    preparationService = <span class="hl">Container_Api</span> <span class="str">'Service Pr&eacute;paration'</span> { <span class="cm">...</span> }</span>
-<span class="line-add" data-step="2">    <span class="cm">// 2. Service de notifications push branché sur RabbitMQ</span>
-    notificationService = <span class="hl">Container_Api</span> <span class="str">'Service Notification'</span> { <span class="cm">...</span> }</span>
-<span class="line-ctx">    eventBus = <span class="hl">Container_Queue</span> <span class="str">'RabbitMQ'</span> { <span class="cm">...</span> }</span>
-<span class="line-add" data-step="2">    eventBus -[<span class="hl">async</span>]-&gt; notificationService <span class="str">'Livre order.preparing / order.ready'</span> {
-      <span class="kw">technology</span> <span class="str">'AMQP'</span>
-    }
-    notificationService -[<span class="hl">uses</span>]-&gt; festivalSystem.festivalApp <span class="str">'Envoie push notification'</span> {
-      <span class="kw">technology</span> <span class="str">'Firebase Cloud Messaging'</span>
-    }</span>
-<span class="line-ctx">  }</span>
-<span class="line-add" data-step="3">  <span class="cm">// 3. Nouveaux flux festivalier &amp; intégration commandes</span>
-  festivalier -[<span class="hl">uses</span>]-&gt; festivalSystem.festivalApp <span class="str">'Commande mobile et suivi'</span></span>
-<span class="line-mod" data-step="3">  festivalier -[<span class="hl">uses</span>]-&gt; alefestCoffee.counterApp <span class="str">'Commande au comptoir (fallback)'</span></span>
-<span class="line-ctx">  barista -[<span class="hl">uses</span>]-&gt; alefestCoffee.baristaScreen <span class="str">'Pr&eacute;pare et remet la boisson'</span></span>
-<span class="line-add" data-step="3">  festivalSystem.festivalService -[<span class="hl">uses</span>]-&gt; alefestCoffee.orderService <span class="str">'Int&eacute;gration des commandes partenaire'</span> { <span class="kw">technology</span> <span class="str">'HTTPS'</span> }</span>
-<span class="line-ctx">}</span></code></pre>
+          <div class="code-preview__tab-content evolution__excerpts is-active" id="evolution-model" data-tab-id="model" role="tabpanel" aria-labelledby="evolution-model-tab">
+            <article data-step="1">
+              <h3><button type="button" data-step-target="1" aria-expanded="true" aria-controls="evolution-partner" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'1')"><span>01</span> Brancher le festival</button></h3>
+              <div id="evolution-partner">
+                <p>L’appli passe par l’API du festival, pas directement par le stand.</p>
+                <pre><code>festivalApp -[calls]-&gt; festivalService
+  'API mobile festival'</code></pre>
+              </div>
+            </article>
+            <article data-step="2">
+              <h3><button type="button" data-step-target="2" aria-expanded="true" aria-controls="evolution-push" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'2')"><span>02</span> Notifier le festivalier</button></h3>
+              <div id="evolution-push">
+                <p>Le nouveau service reçoit le statut via RabbitMQ et envoie le push à l’appli.</p>
+                <pre><code>notificationService = Container_Api
+eventBus -[async]-&gt; notificationService
+notificationService -[uses]-&gt;
+  festivalSystem.festivalApp</code></pre>
+              </div>
+            </article>
+            <article data-step="3">
+              <h3><button type="button" data-step-target="3" aria-expanded="true" aria-controls="evolution-order" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'3')"><span>03</span> Garder le comptoir en secours</button></h3>
+              <div id="evolution-order">
+                <p>Le mobile et le comptoir utilisent le même service de commandes.</p>
+                <pre><code>festivalSystem.festivalService -[uses]-&gt;
+  alefestCoffee.orderService</code></pre>
+                <pre class="evolution__fallback-line"><code>festivalier -[uses]-&gt; alefestCoffee.counterApp
+  'Commande au comptoir (fallback)'</code></pre>
+              </div>
+            </article>
           </div>
-          <div class="slide__code-block live-coding__code-block code-preview__tab-content" data-tab-id="views" style="display:none;" data-active-step="1">
-            <pre><code><span class="line-ctx"><span class="kw">views</span> {</span>
-<span class="line-ctx">  <span class="kw">view</span> <span class="hl">c2_containers</span> <span class="kw">of</span> alefestCoffee {</span>
-<span class="line-ctx">    <span class="kw">title</span> <span class="str">'Coffee V2 - Containers'</span></span>
+          <div class="code-preview__tab-content evolution__excerpts" id="evolution-views" data-tab-id="views" role="tabpanel" aria-labelledby="evolution-views-tab" style="display:none">
+            <article data-step="4">
+              <h3><span>04</span> Montrer le partenaire dans la vue</h3>
+              <p>Le sélecteur inclut le système Festival et ses deux conteneurs. Le bus existant reste en ambre.</p>
+              <pre><code>include festivalSystem, festivalSystem.*
 
-<span class="line-mod" data-step="4">    <span class="cm">// Le sélecteur intègre le partenaire et tous ses conteneurs</span>
-    <span class="hl">include</span>
-      festivalier, barista,
-      <span class="hl">festivalSystem, festivalSystem.*</span>,
-      alefestCoffee.*</span>
-
-<span class="line-ctx">    <span class="cm">// Connexions automatiques vers l'extérieur</span>
-    <span class="hl">include</span> -&gt; alefestCoffee
-    <span class="hl">include</span> alefestCoffee -&gt;</span>
-
-<span class="line-add" data-step="4">    <span class="cm">// Mise en valeur visuelle du bus de notification</span>
-    <span class="kw">style</span> alefestCoffee.eventBus {
-      <span class="kw">color</span> amber
-    }</span>
-<span class="line-ctx">  }</span>
-<span class="line-ctx">}</span></code></pre>
+style alefestCoffee.eventBus {
+  color amber
+}</code></pre>
+            </article>
           </div>
         </div>
       </div>
-
-      <div class="slide__aside reveal code-preview__pane code-preview__pane--embed">
-        <div class="code-preview__frame">
-          <span class="slide__code-filename">Vue C2</span>
-          <div class="embed-wrap live-coding__embed-wrap" id="coffee-v2-c2-live-coding-embed" data-embed-timeout="10000">
-            <div class="embed-controls">
-              <button onclick="reloadEmbed(this)" title="Recharger">↻</button>
-              <button onclick="openEmbedExternal(this)" title="Ouvrir externe">↗</button>
-            </div>
-            <iframe
-              title="LikeC4 coffee-v2 C2"
-              loading="lazy"
-              data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers"
-            ></iframe>
-            <div class="embed-fallback" aria-live="polite">
-              <span>Impossible de charger l'aper&ccedil;u ici.</span>
-              <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers" target="_blank" rel="noopener noreferrer">Ouvrir coffee-v2 (vue C2)</a>
-            </div>
+      <div id="evolution-diagram" class="slide__aside reveal code-preview__pane code-preview__pane--embed">
+        <div class="embed-wrap" id="coffee-v2-c2-live-coding-embed" data-embed-kind="likec4" data-load-mode="visible" data-embed-timeout="10000">
+          <div class="embed-controls">
+            <button type="button" onclick="reloadEmbed(this)" aria-label="Recharger le schéma" title="Recharger">↻</button>
+            <button type="button" onclick="openEmbedExternal(this)" aria-label="Agrandir le schéma dans un autre onglet" title="Agrandir le schéma">↗</button>
+          </div>
+          <iframe title="LikeC4 — C2 de la V2 en cartes compactes : festival, AleFest Café, RabbitMQ et PostgreSQL" loading="lazy" data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_compact"></iframe>
+          <div class="embed-fallback" aria-live="polite">
+            <span>Impossible de charger l’aperçu ici.</span>
+            <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_compact" target="_blank" rel="noopener noreferrer">Ouvrir le C2 de la V2</a>
           </div>
         </div>
       </div>
@@ -7427,66 +7670,22 @@
   </section>
 
   <!-- Slide 19: Séquence mobile -->
-<section class="slide slide--content slide--seq-likec4 slide--code-preview" data-nav="Séquence mobile" data-split-mode="two-thirds" data-split="two-thirds">
-    <h2 class="slide__heading reveal">Vue dynamique&nbsp;: d&eacute;rouler le sc&eacute;nario &eacute;tape par &eacute;tape</h2>
-    <div class="slide__inner">
-      <div class="seq-likec4__pane seq-likec4__pane--code code-preview__pane code-preview__pane--code">
-        <div class="code-preview__frame">
-          <span class="slide__code-filename"> coffee-v2/system-views.c4  </span>
-          <div class="slide__code-block reveal" data-active-step="1">
-            <pre><code><span class="kw">dynamic view</span> <span class="hl">order_mobile_flow</span> {
-<span data-step="1">  <span class="cm">// 1. Commande mobile</span>
-  festivalier <span class="hl">-&gt;</span> festivalSystem.festivalApp <span class="str">'Commande un flat white'</span>
-  festivalSystem.festivalApp <span class="hl">-&gt;</span> festivalSystem.festivalService <span class="str">'POST /orders'</span>
-  festivalSystem.festivalService <span class="hl">-&gt;</span> alefestCoffee.orderService <span class="str">'POST /orders'</span>
-  alefestCoffee.orderService <span class="hl">-&gt;</span> alefestCoffee.database <span class="str">'INSERT order'</span>
-  alefestCoffee.orderService <span class="hl">-&gt;</span> alefestCoffee.eventBus <span class="str">'order.placed'</span>
-  festivalSystem.festivalService <span class="hl">-&gt;</span> festivalSystem.festivalApp <span class="str">'Confirme la commande'</span>
-  festivalSystem.festivalApp <span class="hl">-&gt;</span> festivalier <span class="str">'Commande confirm&eacute;e'</span></span>
-
-<span data-step="2">  <span class="cm">// 2. Pr&eacute;paration barista</span>
-  alefestCoffee.eventBus <span class="hl">-&gt;</span> alefestCoffee.preparationService <span class="str">'order.placed'</span>
-  alefestCoffee.preparationService <span class="hl">-&gt;</span> alefestCoffee.baristaScreen <span class="str">'WebSocket push file'</span>
-  alefestCoffee.baristaScreen <span class="hl">-&gt;</span> barista <span class="str">'Affiche commande'</span>
-  barista <span class="hl">-&gt;</span> alefestCoffee.preparationService <span class="str">'PATCH preparing'</span>
-  alefestCoffee.preparationService <span class="hl">-&gt;</span> alefestCoffee.eventBus <span class="str">'order.preparing'</span></span>
-
-<span data-step="3">  <span class="cm">// 3. Notification &amp; retrait</span>
-  barista <span class="hl">-&gt;</span> alefestCoffee.preparationService <span class="str">'PATCH ready'</span>
-  alefestCoffee.preparationService <span class="hl">-&gt;</span> alefestCoffee.eventBus <span class="str">'order.ready'</span>
-  alefestCoffee.eventBus <span class="hl">-&gt;</span> alefestCoffee.notificationService <span class="str">'order.ready'</span>
-  alefestCoffee.notificationService <span class="hl">-&gt;</span> festivalSystem.festivalApp <span class="str">'Push : votre caf&eacute; est pr&ecirc;t'</span>
-  festivalSystem.festivalApp <span class="hl">-&gt;</span> festivalier <span class="str">'Notification re&ccedil;ue'</span>
-  festivalier <span class="hl">-&gt;</span> barista <span class="str">'R&eacute;cup&egrave;re sa boisson'</span></span>
-}</code></pre>
-          </div>
-          <div class="workspace-tree__note reveal" style="margin-top:8px;">
-            <span class="workspace-tree__note-icon" style="color:var(--green); font-weight:bold;">&check;</span>
-            <span class="workspace-tree__note-text">Les &eacute;tapes s'appuient sur les identifiants r&eacute;els du mod&egrave;le&nbsp;: si un conteneur change de nom, la s&eacute;quence est automatiquement mise &agrave; jour ou la CI l&egrave;ve une erreur.</span>
-          </div>
-        </div>
+<section class="slide slide--embed slide--guided-flow" data-nav="Séquence mobile">
+    <h2 class="slide__heading reveal">Vue dynamique&nbsp;: suivre une commande</h2>
+    <p class="slide__body reveal">Commande → Préparation → Notification &amp; retrait</p>
+    <div class="embed-wrap reveal" id="coffee-v2-seq-embed-likec4" data-embed-kind="likec4" data-embed-timeout="10000" data-likec4-walkthrough="true" data-likec4-fit-on-load="false">
+      <div class="embed-controls">
+        <button onclick="reloadEmbed(this)" title="Recommencer" aria-label="Recommencer la visite guidée">↻</button>
+        <button onclick="openEmbedExternal(this)" title="Ouvrir externe" aria-label="Ouvrir le scénario dans un nouvel onglet">↗</button>
       </div>
-      <div class="slide__aside reveal seq-likec4__pane seq-likec4__pane--embed code-preview__pane code-preview__pane--embed">
-        <div class="code-preview__frame">
-          <span class="slide__code-filename">Use Case</span>
-          <div class="embed-wrap reveal" id="coffee-v2-seq-embed-likec4" data-embed-kind="likec4" data-embed-timeout="10000">
-            <div class="embed-controls">
-              <button onclick="reloadEmbed(this)" title="Recharger">↻</button>
-              <button onclick="openEmbedExternal(this)" title="Ouvrir externe">↗</button>
-            </div>
-            <iframe
-              title="LikeC4 coffee-v2 S&eacute;quence mobile"
-              loading="lazy"
-              data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/order_mobile_flow"
-            ></iframe>
-            <div class="embed-fallback" aria-live="polite">
-              <span>Impossible de charger l'aper&ccedil;u ici.</span>
-              <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/order_mobile_flow" target="_blank" rel="noopener noreferrer">Ouvrir coffee-v2 (vue s&eacute;quence)</a>
-            </div>
-          </div>
-        </div>
+      <iframe title="Visite guidée LikeC4 — commande mobile, 19 étapes" loading="lazy"
+        data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/order_mobile_flow"></iframe>
+      <div class="embed-fallback" aria-live="polite">
+        <span>La visite guidée n'a pas pu être chargée.</span>
+        <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/order_mobile_flow" target="_blank" rel="noopener noreferrer">Ouvrir le scénario puis cliquer sur Start</a>
       </div>
     </div>
+    <p class="slide__body reveal">Next / Previous&nbsp;: une interaction à la fois, sur les éléments du modèle.</p>
   </section>
 
   <!-- Slide 20: Impact UX & As-Code -->
@@ -7660,81 +7859,30 @@
   </section>
 
   <!-- Slide 25: La pull request -->
-<section class="slide slide--diagram slide--pr-review" data-nav="La pull request" data-active-step="1">
-    <p class="slide__label reveal">Revue d'architecture</p>
-    <h2 class="slide__heading reveal">La pull request</h2>
-    <p class="slide__body reveal">En Pull Request, le diff visuel permet de v&eacute;rifier l'impact sur le syst&egrave;me avant de fusionner.</p>
-    <div class="slide__inner">
-      <div class="mermaid-wrap reveal" data-fit-mode="contain" data-fit-scale-max="2.5" data-initial-zoom="1.0" data-center-viewport-on-reveal="always" data-wheel-zoom="true">
-        <div class="zoom-controls" role="toolbar" aria-label="Commandes de zoom du diagramme git">
-          <button type="button" data-zoom-action="in" data-zoom-factor="1.2" title="Zoom avant" aria-label="Zoom avant">+</button>
-          <button type="button" data-zoom-action="out" data-zoom-factor="0.8" title="Zoom arri&egrave;re" aria-label="Zoom arri&egrave;re">&minus;</button>
-          <button type="button" data-zoom-action="reset" title="R&eacute;initialiser le zoom" aria-label="R&eacute;initialiser le zoom">&#8634;</button>
-        </div>
-        <div class="mermaid-scroll" role="img" aria-label="Diagramme git de la pull request montrant la branche alefest_coffee_v2 issue de main, les fix sur main, et le point de revue se rabattant vers main.">
-          <pre class="mermaid">
-gitGraph
-   commit id: "v1"
-   branch alefest_coffee_v2
-   checkout alefest_coffee_v2
-   commit id: "v2" tag: "Pull request"
-   checkout main
-   commit id: "fix #1"
-   commit id: "fix #2"
-          </pre>
-        </div>
+<section class="slide slide--embed slide--model-diff" data-nav="La pull request" data-active-step="1">
+    <h2 class="slide__heading reveal">La pull request&nbsp;: voir ce qui change</h2>
+    <div class="model-state-controls reveal" role="group" aria-label="État du diff C2">
+      <button type="button" class="code-stepper__btn is-active" data-step-target="1" aria-pressed="true" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'1')">Avant</button>
+      <button type="button" class="code-stepper__btn" data-step-target="2" aria-pressed="false" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'2')">Après</button>
+      <button type="button" class="code-stepper__btn" data-step-target="3" aria-pressed="false" onclick="window.deckEngine.setSlideStep(this.closest('.slide'),'3')">Changements</button>
+      <span data-step="1" hidden></span>
+      <span data-step="2" hidden></span>
+      <span data-step="3" hidden></span>
+      <span class="model-diff-legend"><span>+ Ajouté</span><span>~ Modifié</span></span>
+    </div>
+    <div class="embed-wrap reveal" id="coffee-c2-diff" data-embed-kind="likec4" data-embed-timeout="10000" data-likec4-diff="mobile_c2">
+      <div class="embed-controls">
+        <button onclick="reloadEmbed(this)" title="Recharger" aria-label="Recharger le diff C2">↻</button>
+        <button onclick="openEmbedExternal(this)" title="Ouvrir externe" aria-label="Ouvrir le modèle dans un nouvel onglet">↗</button>
       </div>
-
-	  <div class="pr-review__status reveal">
-		<span class="pr-review__badge"><code>feat/alefest_coffee_v2</code> → <code>main</code></span>
-	  </div>
-      <div class="pr-review__cta reveal" style="display:flex; justify-content:center; align-items:center;">
-        <button type="button" class="launcher__btn" onclick="openPrModalOrTab(this)" aria-expanded="false" aria-label="Ouvrir la Pull Request et voir le diff de code">
-          <span>Ouvrir la PR</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 17L17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M9 7H17V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="pr-backup-modal" style="display:none;" aria-hidden="true">
-        <div class="pr-backup-modal__backdrop" onclick="togglePrBackupModal(this)"></div>
-        <div class="pr-backup-modal__card" role="dialog" aria-modal="true" aria-label="Revue de Pull Request">
-          <div class="pr-backup-modal__header">
-            <div class="pr-backup-modal__title-group">
-              <span class="badge badge--green" style="font-size:11px;">PR #1</span>
-              <strong class="pr-backup-modal__title">Revue d'architecture · feat/alefest_coffee_v2</strong>
-            </div>
-            <div class="pr-backup-modal__nav">
-              <button type="button" class="pr-backup-modal__nav-btn is-active" onclick="jumpPrDiff('diff-9031cdbb9779e2eb895e031359654e67f1bdfcda75eb412800c6ea3b5529fe1e', this)" title="Diff LikeC4 (code source)">
-                <span>Code C4</span>
-              </button>
-              <button type="button" class="pr-backup-modal__nav-btn" onclick="jumpPrDiff('diff-94c54a1f3101c4266eb3ddad9e0c922c14015c322845a26e93952f348c76d6c0', this)" title="Diff visuel C1/C2 (index.png avec slider)">
-                <span>Diff visuel (slider)</span>
-              </button>
-              <button type="button" class="pr-backup-modal__nav-btn" onclick="jumpPrDiff('diff-6ff0d5622bf70b40380de2f0b618cf936684ac92a57c438113507632c4e59acc', this)" title="Diff conteneurs (onion skin)">
-                <span>Conteneurs</span>
-              </button>
-            </div>
-            <div class="pr-backup-modal__actions">
-              <a href="./pr-page2.html#diff-9031cdbb9779e2eb895e031359654e67f1bdfcda75eb412800c6ea3b5529fe1e" target="_blank" rel="noopener noreferrer" class="pr-backup-modal__tab-btn" title="Ouvrir dans un nouvel onglet">
-                <span>Nouvel onglet</span>
-                <svg viewBox="0 0 24 24" fill="none" width="13" height="13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </a>
-              <button type="button" class="live-coding__toggle" onclick="togglePrBackupModal(this)" aria-label="Fermer la fenêtre">&times;</button>
-            </div>
-          </div>
-          <div class="pr-backup-modal__body">
-            <iframe id="pr-backup-iframe" src="./pr-page2.html#diff-9031cdbb9779e2eb895e031359654e67f1bdfcda75eb412800c6ea3b5529fe1e" loading="lazy"></iframe>
-          </div>
-        </div>
+      <iframe title="Diff LikeC4 C2 — commande mobile et notifications" loading="lazy"
+        data-src="assets/coffee-v1-single/index.html#/project/coffee-v1/view/pr_mobile_c2"></iframe>
+      <div class="embed-fallback" aria-live="polite">
+        <span>Le diff C2 n'a pas pu être chargé.</span>
+        <a href="assets/coffee-v1-single/index.html#/project/coffee-v1/view/pr_mobile_c2" target="_blank" rel="noopener noreferrer">Ouvrir le modèle et choisir « Commande mobile »</a>
       </div>
     </div>
+    <p class="slide__body reveal">Commande mobile + notifications. Le comptoir reste un repli.</p>
   </section>
 
   <!-- Slide 26: Partie 4 -->
@@ -7827,9 +7975,10 @@ flowchart LR
   </section>
 
   <!-- Slide 29: Mermaid vs LikeC4 -->
-<section class="slide slide--diagram slide--content slide--code-preview slide--diagram-flow slide--c2-unified" data-nav="Mermaid vs LikeC4" data-view="mermaid" data-active-step="1" data-split-mode="half" data-split="half">
+<section class="slide slide--diagram slide--content slide--code-preview slide--diagram-flow slide--c2-unified" data-nav="Mermaid vs LikeC4" data-view="mermaid" data-active-step="1" data-split-mode="half" data-split="third">
     <div class="c2-unified__header">
       <h2 class="slide__heading reveal">Pourquoi pas juste du Mermaid&nbsp;? L'image face au mod&egrave;le</h2>
+      <a class="c2-unified__full-view" href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers" target="_blank" rel="noopener noreferrer">C2 détaillé ↗</a>
       <button class="c2-unified__toggle" type="button" onclick="toggleC2UnifiedView(this)" aria-pressed="false" aria-label="Afficher l'aperçu LikeC4">Vue LikeC4 ↗</button>
     </div>
     <div class="c2-unified__views">
@@ -7837,7 +7986,7 @@ flowchart LR
         <div class="slide__inner">
           <div class="c2-mermaid__pane c2-mermaid__pane--code code-preview__pane code-preview__pane--code">
             <div class="code-preview__frame">
-              <span class="slide__code-filename">coffee-v1/c2-containers.mmd</span>
+              <span class="slide__code-filename">coffee-v2/c2-containers.mmd</span>
               <div class="slide__code-block reveal">
                 <pre><code>flowchart TD
   Fest["Festivalier"]
@@ -7847,41 +7996,44 @@ flowchart LR
   classDef blue fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
   classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px
 
-  subgraph Frontends
-    direction LR
-    App["Festival App"]
-    Counter["Counter App"]
-    Screen["Barista Screen"]
-  end
+  %% Système Festival
+  App["Application Festival"]
+  FestApi["Service Festival"]
 
-  subgraph Services
-    direction LR
-    Order["Order Service"]
-    MQ{{"RabbitMQ"}}
-    Prep["Preparation Service"]
-    Notif["Notification Service"]
-  end
-
+  %% AleFest Café
+  Counter["Application Comptoir"]
+  Notif["Service Notification"]
+  Screen["Écran Barista"]
+  Order["Service de Commandes"]
+  MQ{{"RabbitMQ"}}
+  Prep["Service Préparation"]
   DB[("PostgreSQL")]
 
   class Fest,Bar,App,Counter,Screen gold
-  class Order,Prep,Notif blue
+  class FestApi,Order,Notif,Prep blue
   class MQ,DB green
 
-  Fest --> App
-  Fest --> Counter
-  Bar --> Screen
-  App -->|POST /orders| Order
+  Fest -->|commande mobile et suivi| App
+  Fest -->|commande au comptoir| Counter
+  Bar -->|prépare et remet| Screen
+  %% Lien invisible : remonte l'Écran Barista sous le Barista
+  App ~~~ Screen
+  App -->|API mobile| FestApi
+  FestApi -->|commandes partenaire| Order
   Counter -->|POST /orders| Order
-  Screen &lt;--&gt;|WebSocket| Prep
-  Order -->|publish order.placed| MQ
-  MQ -->|consume order.placed| Prep
-  Prep -->|publish order.ready| MQ
-  MQ -->|consume order.ready| Notif
-  Notif -->|Push Firebase| App
-  Order --> DB
-  Prep --> DB
-  Notif --> DB</code></pre>
+  Counter -->|GET /orders/:id| Order
+  Screen -->|WebSocket| Prep
+  Screen -->|PATCH /queue/:id| Prep
+  Prep -->|push file temps réel| Screen
+  Order -.->|publie order.placed| MQ
+  MQ -.->|livre order.placed| Prep
+  Prep -.->|publie order.ready| MQ
+  MQ -.->|livre order.ready| Notif
+  Notif -->|push notification| App
+  Order -->|lit commandes| DB
+  Order -->|écrit commande| DB
+  Prep -->|lit file| DB
+  Prep -->|écrit statut| DB</code></pre>
               </div>
             </div>
           </div>
@@ -7892,7 +8044,7 @@ flowchart LR
                 <button type="button" data-zoom-action="out" data-zoom-factor="0.8" title="Zoom arri&egrave;re" aria-label="Zoom arri&egrave;re">&minus;</button>
                 <button type="button" data-zoom-action="reset" title="R&eacute;initialiser le zoom" aria-label="R&eacute;initialiser le zoom">&#8634;</button>
               </div>
-              <div class="mermaid-scroll" role="img" aria-label="Diagramme Mermaid C2 d'AleFest Coffee avec frontends, services, bus d'&eacute;v&eacute;nements et base PostgreSQL.">
+              <div class="mermaid-scroll" role="img" aria-label="Diagramme Mermaid du C2 de la V2 : usagers, syst&egrave;me festival, AleFest Caf&eacute;, RabbitMQ et PostgreSQL.">
               <pre class="mermaid">
 flowchart TD
   Fest["Festivalier"]
@@ -7902,41 +8054,44 @@ flowchart TD
   classDef blue stroke-width:2px;
   classDef green stroke-width:2px;
 
-  subgraph Frontends
-    direction LR
-    App["Festival App"]
-    Counter["Counter App"]
-    Screen["Barista Screen"]
-  end
+  %% Système Festival
+  App["Application Festival"]
+  FestApi["Service Festival"]
 
-  subgraph Services
-    direction LR
-    Order["Order Service"]
-    MQ{{"RabbitMQ"}}
-    Prep["Preparation Service"]
-    Notif["Notification Service"]
-  end
-
+  %% AleFest Café
+  Counter["Application Comptoir"]
+  Notif["Service Notification"]
+  Screen["Écran Barista"]
+  Order["Service de Commandes"]
+  MQ{{"RabbitMQ"}}
+  Prep["Service Préparation"]
   DB[("PostgreSQL")]
 
   class Fest,Bar,App,Counter,Screen gold
-  class Order,Prep,Notif blue
+  class FestApi,Order,Notif,Prep blue
   class MQ,DB green
 
-  Fest --> App
-  Fest --> Counter
-  Bar --> Screen
-  App -->|POST /orders| Order
+  Fest -->|commande mobile et suivi| App
+  Fest -->|commande au comptoir| Counter
+  Bar -->|prépare et remet| Screen
+  %% Lien invisible : remonte l'Écran Barista sous le Barista
+  App ~~~ Screen
+  App -->|API mobile| FestApi
+  FestApi -->|commandes partenaire| Order
   Counter -->|POST /orders| Order
-  Screen <-->|WebSocket| Prep
-  Order -->|publish order.placed| MQ
-  MQ -->|consume order.placed| Prep
-  Prep -->|publish order.ready| MQ
-  MQ -->|consume order.ready| Notif
-  Notif -->|Push Firebase| App
-  Order --> DB
-  Prep --> DB
-  Notif --> DB
+  Counter -->|GET /orders/:id| Order
+  Screen -->|WebSocket| Prep
+  Screen -->|PATCH /queue/:id| Prep
+  Prep -->|push file temps réel| Screen
+  Order -.->|publie order.placed| MQ
+  MQ -.->|livre order.placed| Prep
+  Prep -.->|publie order.ready| MQ
+  MQ -.->|livre order.ready| Notif
+  Notif -->|push notification| App
+  Order -->|lit commandes| DB
+  Order -->|écrit commande| DB
+  Prep -->|lit file| DB
+  Prep -->|écrit statut| DB
               </pre>
               </div>
             </div>
@@ -7946,62 +8101,50 @@ flowchart TD
       <div class="c2-unified__view c2-unified__view--likec4">
         <div class="slide__inner">
           <div class="c2-likec4__pane c2-likec4__pane--code code-preview__pane code-preview__pane--code">
-            <div class="code-preview__frame">
+            <label class="c2-likec4__source-choice"><input type="checkbox" aria-controls="c2-likec4-source"> Afficher le code .c4</label>
+            <div class="c2-likec4__reading">
+              <h3>Le même C2, tiré du modèle</h3>
+              <ol>
+                <li>Mêmes éléments, mêmes <strong>19 relations</strong> que le Mermaid.</li>
+                <li>Chaque flèche est typée : <strong>calls</strong>, <strong>async</strong>, <strong>reads</strong>, <strong>writes</strong>.</li>
+                <li>Commandes, RabbitMQ, Préparation et PostgreSQL ouvrent leur <strong>C3</strong> au clic.</li>
+              </ol>
+              <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_compact" target="_blank" rel="noopener noreferrer">Agrandir le schéma ↗</a>
+            </div>
+            <div class="code-preview__frame" id="c2-likec4-source">
               <span class="slide__code-filename">coffee-v2/system-model.c4</span>
               <div class="slide__code-block reveal">
-                  <pre><code><span class="kw">model</span> {
-  festivalier = <span class="hl">Actor_Person</span> <span class="str">'Festivalier'</span> { <span class="cm">...</span> }
-  barista = <span class="hl">Actor_Staff</span> <span class="str">'Barista'</span> { <span class="cm">...</span> }
+                <pre><code><span class="cm">// Extrait du modèle AleFest Café</span>
+orderService -[<span class="hl">async</span>]-&gt; eventBus
+  <span class="str">'Publie order.placed'</span>
 
-  festivalSystem = <span class="hl">System_External</span> <span class="str">'Syst&egrave;me Festival'</span> {
-    festivalApp = <span class="hl">Container_MobileApp</span> <span class="str">'Application Festival'</span> {
-      technology <span class="str">'React Native, Expo'</span>
-    }
-    festivalService = <span class="hl">Container_Api</span> <span class="str">'Service Festival'</span> {
-      technology <span class="str">'Node.js, Express'</span>
-    }
-    festivalApp -[<span class="hl">calls</span>]-&gt; festivalService <span class="str">'API mobile festival'</span> { <span class="cm">...</span> }
-  }
+eventBus -[<span class="hl">async</span>]-&gt; preparationService
+  <span class="str">'Livre order.placed'</span>
 
-  alefestCoffee = <span class="hl">System_New</span> <span class="str">'AleFest Caf&eacute;'</span> {
-    counterApp = <span class="hl">Container_Spa</span> <span class="str">'Application Comptoir'</span> { <span class="cm">...</span> }
-    baristaScreen = <span class="hl">Container_Spa</span> <span class="str">'&Eacute;cran Barista'</span> { <span class="cm">...</span> }
-    orderService = <span class="hl">Container_Api</span> <span class="str">'Service de Commandes'</span> { technology <span class="str">'Node.js, Express, ...'</span> }
-    preparationService = <span class="hl">Container_Api</span> <span class="str">'Service Pr&eacute;paration'</span> { technology <span class="str">'Node.js, WebSocket, ...'</span> }
-    notificationService = <span class="hl">Container_Api</span> <span class="str">'Service Notification'</span> { technology <span class="str">'Node.js, Firebase, ...'</span> }
-    eventBus = <span class="hl">Container_Queue</span> <span class="str">'RabbitMQ'</span> { technology <span class="str">'RabbitMQ 3.12'</span> }
-    database = <span class="hl">Container_Database</span> <span class="str">'PostgreSQL'</span> { technology <span class="str">'PostgreSQL 16'</span> }
+preparationService -[<span class="hl">async</span>]-&gt; eventBus
+  <span class="str">'Publie order.preparing / order.ready'</span>
 
-    orderService -[<span class="hl">async</span>]-&gt; eventBus <span class="str">'Publie order.placed'</span> { <span class="cm">...</span> }
-    eventBus -[<span class="hl">async</span>]-&gt; preparationService <span class="str">'Livre order.placed'</span> { <span class="cm">...</span> }
-    preparationService -[<span class="hl">async</span>]-&gt; eventBus <span class="str">'Publie order.ready'</span> { <span class="cm">...</span> }
-    orderService -[<span class="hl">writes</span>]-&gt; database <span class="str">'Cr&eacute;er et mettre &agrave; jour commande'</span> { <span class="cm">...</span> }
-    notificationService -[<span class="hl">uses</span>]-&gt; festivalSystem.festivalApp <span class="str">'Envoie push notification'</span> { <span class="cm">...</span> }
-  }
-
-  festivalier -[<span class="hl">uses</span>]-&gt; festivalSystem <span class="str">'Commande mobile et suivi'</span>
-  barista -[<span class="hl">uses</span>]-&gt; alefestCoffee <span class="str">'Pr&eacute;pare et remet la boisson'</span>
-  festivalSystem -[<span class="hl">uses</span>]-&gt; alefestCoffee <span class="str">'Int&eacute;gration partenaire'</span> { technology <span class="str">'HTTPS'</span> }
-}</code></pre>
+eventBus -[<span class="hl">async</span>]-&gt; notificationService
+  <span class="str">'Livre order.preparing / order.ready'</span></code></pre>
               </div>
             </div>
           </div>
           <div class="slide__aside reveal c2-likec4__pane c2-likec4__pane--embed code-preview__pane code-preview__pane--embed">
             <div class="code-preview__frame">
-              <span class="slide__code-filename">Vue C2</span>
+              <span class="slide__code-filename">C2 compact</span>
               <div class="embed-wrap reveal" id="coffee-v2-c2-embed-likec4" data-embed-kind="likec4" data-embed-timeout="10000" data-likec4-fit-on-load="true">
                 <div class="embed-controls">
                   <button onclick="reloadEmbed(this)" title="Recharger">↻</button>
                   <button onclick="openEmbedExternal(this)" title="Ouvrir externe">↗</button>
                 </div>
                 <iframe
-                  title="LikeC4 coffee-v2 C2"
+                  title="LikeC4 — C2 de la V2 : usagers, système festival, AleFest Café, RabbitMQ et PostgreSQL"
                   loading="lazy"
-                  data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers"
+                  data-src="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_compact"
                 ></iframe>
                 <div class="embed-fallback" aria-live="polite">
                   <span>Impossible de charger l'aper&ccedil;u ici.</span>
-                  <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_containers" target="_blank" rel="noopener noreferrer">Ouvrir coffee-v2 (vue C2)</a>
+                  <a href="assets/coffee-v2-single/index.html#/project/coffee-v2/view/c2_compact" target="_blank" rel="noopener noreferrer">Ouvrir le C2 de la V2</a>
                 </div>
               </div>
             </div>
@@ -8234,7 +8377,7 @@ flowchart TD
 
   <!-- Slide 34: Merci -->
 <section class="slide slide--content slide--outro" data-nav="Merci">
-    <div class="slide__inner">
+    <div class="slide__inner outro-layout">
       <div class="outro-main">
         <p class="slide__label reveal">Questions / Réponses</p>
         <h2 class="slide__heading reveal">Merci !</h2>
@@ -8253,14 +8396,19 @@ flowchart TD
           </p>
         </div>
       </div>
-      <div class="outro-qr-pane reveal">
-        <div class="outro-qr-card">
-          <h3 class="outro-qr__title">Support de présentation</h3>
-          <div class="qr-spotlight">
-            <img src="assets/presentation-qr.png" alt="QR code vers le support de la présentation" loading="eager">
-          </div>
-          <a href="https://a-scolan.github.io/Conference-Diagram-as-Code/presentation-diagram-as-code.html" target="_blank" rel="noopener" class="outro-qr__url">a-scolan.github.io/<wbr>Conference-Diagram-as-Code</a>
+      <div class="outro-qr-card outro-qr-card--support reveal">
+        <h3 class="outro-qr__title">Support de présentation</h3>
+        <div class="qr-spotlight">
+          <img src="assets/presentation-qr.png" alt="QR code vers le support de la présentation" loading="eager">
         </div>
+        <a href="https://a-scolan.github.io/Conference-Diagram-as-Code/presentation-diagram-as-code.html" target="_blank" rel="noopener" class="outro-qr__url">a-scolan.github.io/<wbr>Conference-Diagram-as-Code</a>
+      </div>
+      <div class="outro-qr-card outro-qr-card--feedback reveal">
+        <h3 class="outro-qr__title">Donner votre avis</h3>
+        <div class="qr-spotlight">
+          <img src="assets/feedback-qr.png" alt="QR code vers le questionnaire OpenFeedback de la conférence" loading="eager">
+        </div>
+        <a href="https://openfeedback.io/sBSRvQdfgZv87UJ1Zr8p/2026-11-27/df26-025" target="_blank" rel="noopener" class="outro-qr__url" aria-label="Dispo sur le planning des conférences : donner votre avis sur OpenFeedback">Dispo sur le planning des conférences</a>
       </div>
     </div>
   </section>
@@ -8562,26 +8710,15 @@ flowchart TD
           doc.head.appendChild(style);
         }
 
-        var cachedRect = null;
-        function updateRect() {
-          try { cachedRect = iframe.getBoundingClientRect(); } catch(_) {}
-        }
-        window.addEventListener('resize', updateRect, { passive: true });
-        window.addEventListener('scroll', updateRect, { passive: true });
-        iframe.addEventListener('mouseenter', updateRect, { passive: true });
-        updateRect();
-
         function handleIframePointer(evt) {
-          if (evt && !evt.isTrusted) return;
-          if (!cachedRect) updateRect();
-          var px = (cachedRect ? cachedRect.left : 0) + evt.clientX;
-          var py = (cachedRect ? cachedRect.top : 0) + evt.clientY;
-          moveTo(px, py, true);
-          if (!visible) {
-            visible = true;
-            document.body.classList.add('laser-cursor-enabled');
-            laser.classList.add('is-visible');
-          }
+          if (!evt.isTrusted) return;
+          if (evt.pointerType === 'touch') { conceal(); return; }
+          // Les coordonnées de l’événement sont en pixels intérieurs, avant le zoom CSS de l’iframe.
+          var rect = iframe.getBoundingClientRect();
+          if (!iframe.offsetWidth || !iframe.offsetHeight) return;
+          var x = (iframe.clientLeft + evt.clientX) * rect.width / iframe.offsetWidth;
+          var y = (iframe.clientTop + evt.clientY) * rect.height / iframe.offsetHeight;
+          moveTo(rect.left + x, rect.top + y);
         }
 
         doc.addEventListener('pointermove', handleIframePointer, { passive: true });
@@ -8589,11 +8726,12 @@ flowchart TD
           doc.addEventListener('mousemove', handleIframePointer, { passive: true });
         }
         doc.addEventListener('pointerdown', function(evt) {
+          if (!evt.isTrusted || evt.pointerType === 'touch') return;
           handleIframePointer(evt);
           scale = 1.06;
           laser.classList.add('is-active');
           schedulePaint();
-        }, { passive: true });
+        }, { capture: true, passive: true });
         doc.addEventListener('pointerup', function() {
           scale = 1;
           laser.classList.remove('is-active');
@@ -8732,6 +8870,7 @@ flowchart TD
       iframe.addEventListener('load', function() {
         markEmbedLoaded(wrap);
         scheduleLikeC4ViewportTuning(wrap, true);
+        configureLikeC4Presentation(wrap);
         attachLikeC4PreviewMirror(wrap);
         try {
           var currentTheme = document.documentElement.getAttribute('data-theme') || 'google-blueprint-light';
@@ -8742,7 +8881,12 @@ flowchart TD
         showEmbedFallback(wrap);
       });
     }
-    if (forceReload && iframe.src) {
+    var resolvedTarget = new URL(targetUrl, document.baseURI);
+    if (forceReload && iframe.src === resolvedTarget.href &&
+        resolvedTarget.origin === window.location.origin &&
+        (resolvedTarget.protocol === 'http:' || resolvedTarget.protocol === 'https:')) {
+      iframe.contentWindow.location.reload();
+    } else if (forceReload && iframe.src) {
       iframe.src = targetUrl;
     } else if (!iframe.src || forceReload) {
       iframe.src = targetUrl;
@@ -8756,12 +8900,83 @@ flowchart TD
     if (!slide) return;
     var wraps = slide.querySelectorAll('.embed-wrap');
     wraps.forEach(function(wrap) {
+      if (wrap.dataset.loadMode === 'visible' && !wrap.getClientRects().length) return;
       if (!wrap.classList.contains('is-loaded') && !wrap.classList.contains('is-loading')) {
         startEmbedLoad(wrap);
       }
     });
   }
   window.loadSlideEmbeds = loadSlideEmbeds;
+  function configureLikeC4Presentation(wrap) {
+    if (!wrap || (!wrap.dataset.likec4Diff && wrap.dataset.likec4Walkthrough !== 'true')) return;
+    var iframe = wrap.querySelector('iframe');
+    if (!iframe || !wrap.classList.contains('is-loaded')) return;
+    if (wrap._presentationCleanup) wrap._presentationCleanup();
+    var doc;
+    try {
+      doc = iframe.contentDocument;
+      if (!doc || !doc.body) throw new Error('Embedded document is unavailable');
+    } catch (error) {
+      console.error('LikeC4 presentation requires a same-origin local export', error);
+      showEmbedFallback(wrap);
+      return;
+    }
+    var selected = false;
+    var observer = new MutationObserver(update);
+    var timeout = window.setTimeout(function() {
+      cleanup();
+      console.error('LikeC4 presentation controls were not ready', iframe.src);
+      showEmbedFallback(wrap);
+    }, getEmbedTimeout(wrap));
+    function cleanup() {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      wrap._presentationCleanup = null;
+    }
+    function update() {
+      if (wrap.dataset.likec4Walkthrough === 'true') {
+        var buttons = Array.prototype.slice.call(doc.querySelectorAll('button'));
+        if (buttons.some(function(b) { return b.textContent.trim() === 'Stop'; })) {
+          cleanup();
+          return;
+        }
+        var start = buttons.find(function(b) { return b.textContent.trim() === 'Start'; });
+        if (start) start.click();
+        return;
+      }
+      if (!selected) {
+        var option = Array.prototype.slice.call(doc.querySelectorAll('[role="option"]')).find(function(el) {
+          return el.getAttribute('value') === wrap.dataset.likec4Diff;
+        });
+        if (option) {
+          selected = true;
+          option.click();
+        } else {
+          var combo = doc.querySelector('[role="combobox"][aria-label="Model state"]');
+          if (combo && combo.getAttribute('aria-expanded') !== 'true') combo.click();
+          return;
+        }
+      }
+      var step = wrap.closest('.slide').getAttribute('data-active-step') || '1';
+      var mode = { '1': 'as-is', '2': 'to-be', '3': 'changes' }[step];
+      var radio = doc.querySelector('input[type="radio"][value="' + mode + '"]');
+      if (!radio) return;
+      if (!radio.checked) {
+        var label = doc.querySelector('label[for="' + radio.id + '"]');
+        if (label) label.click();
+        return;
+      }
+      cleanup();
+      var stateControl = doc.querySelector('[aria-label="Model state"]');
+      var statePanel = stateControl && stateControl.closest('.mantine-Paper-root');
+      if (statePanel) statePanel.style.display = 'none';
+      scheduleLikeC4ViewportTuning(wrap, true);
+    }
+    wrap._presentationCleanup = cleanup;
+    observer.observe(doc.body, { childList: true, subtree: true, attributes: true });
+    update();
+  }
+  window.configureLikeC4Presentation = configureLikeC4Presentation;
   function reloadEmbed(btn) {
     var wrap = btn.closest('.embed-wrap');
     startEmbedLoad(wrap, { forceReload: true });
@@ -10081,21 +10296,20 @@ flowchart TD
       }
     } else if(slide.classList.contains('slide--c2-evolution')){
       slide.setAttribute('data-active-step',step);
-      var codeBlocks=slide.querySelectorAll('.slide__code-block');
-      codeBlocks.forEach(function(cb){
-        cb.setAttribute('data-active-step',step);
+      slide.querySelectorAll('[data-step-target]').forEach(function(button){
+        button.setAttribute('aria-expanded',String(step==='all'||button.dataset.stepTarget===step));
       });
-      if(step==='4'){
-        if(typeof window.activateSlideCodeTab==='function'){
-          window.activateSlideCodeTab(slide,'views');
-        }
-      } else {
-        if(typeof window.activateSlideCodeTab==='function'){
-          window.activateSlideCodeTab(slide,'model');
-        }
-      }
+      window.activateSlideCodeTab(slide,step==='4'?'views':'model');
     } else {
       slide.setAttribute('data-active-step',step);
+      if (slide.classList.contains('slide--model-diff')) {
+        slide.querySelectorAll('[data-step-target]').forEach(function(button) {
+          button.setAttribute('aria-pressed', String(button.dataset.stepTarget === step));
+        });
+        if (typeof window.configureLikeC4Presentation === 'function') {
+          window.configureLikeC4Presentation(slide.querySelector('[data-likec4-diff]'));
+        }
+      }
       var codeBlocks=slide.querySelectorAll('.slide__code-block');
       codeBlocks.forEach(function(cb){
         cb.setAttribute('data-active-step',step);

@@ -103,26 +103,15 @@
           doc.head.appendChild(style);
         }
 
-        var cachedRect = null;
-        function updateRect() {
-          try { cachedRect = iframe.getBoundingClientRect(); } catch(_) {}
-        }
-        window.addEventListener('resize', updateRect, { passive: true });
-        window.addEventListener('scroll', updateRect, { passive: true });
-        iframe.addEventListener('mouseenter', updateRect, { passive: true });
-        updateRect();
-
         function handleIframePointer(evt) {
-          if (evt && !evt.isTrusted) return;
-          if (!cachedRect) updateRect();
-          var px = (cachedRect ? cachedRect.left : 0) + evt.clientX;
-          var py = (cachedRect ? cachedRect.top : 0) + evt.clientY;
-          moveTo(px, py, true);
-          if (!visible) {
-            visible = true;
-            document.body.classList.add('laser-cursor-enabled');
-            laser.classList.add('is-visible');
-          }
+          if (!evt.isTrusted) return;
+          if (evt.pointerType === 'touch') { conceal(); return; }
+          // Les coordonnées de l’événement sont en pixels intérieurs, avant le zoom CSS de l’iframe.
+          var rect = iframe.getBoundingClientRect();
+          if (!iframe.offsetWidth || !iframe.offsetHeight) return;
+          var x = (iframe.clientLeft + evt.clientX) * rect.width / iframe.offsetWidth;
+          var y = (iframe.clientTop + evt.clientY) * rect.height / iframe.offsetHeight;
+          moveTo(rect.left + x, rect.top + y);
         }
 
         doc.addEventListener('pointermove', handleIframePointer, { passive: true });
@@ -130,11 +119,12 @@
           doc.addEventListener('mousemove', handleIframePointer, { passive: true });
         }
         doc.addEventListener('pointerdown', function(evt) {
+          if (!evt.isTrusted || evt.pointerType === 'touch') return;
           handleIframePointer(evt);
           scale = 1.06;
           laser.classList.add('is-active');
           schedulePaint();
-        }, { passive: true });
+        }, { capture: true, passive: true });
         doc.addEventListener('pointerup', function() {
           scale = 1;
           laser.classList.remove('is-active');

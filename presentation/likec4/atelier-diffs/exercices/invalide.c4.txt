@@ -1,0 +1,5 @@
+diff obsolete 'Révision périmée' {
+  remove {
+    alefestCoffee.counterApp -[calls]-> alefestCoffee.orderService 'Lire un ticket papier'
+  }
+}

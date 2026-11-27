@@ -87,6 +87,7 @@
       iframe.addEventListener('load', function() {
         markEmbedLoaded(wrap);
         scheduleLikeC4ViewportTuning(wrap, true);
+        configureLikeC4Presentation(wrap);
         attachLikeC4PreviewMirror(wrap);
         try {
           var currentTheme = document.documentElement.getAttribute('data-theme') || 'google-blueprint-light';
@@ -97,7 +98,12 @@
         showEmbedFallback(wrap);
       });
     }
-    if (forceReload && iframe.src) {
+    var resolvedTarget = new URL(targetUrl, document.baseURI);
+    if (forceReload && iframe.src === resolvedTarget.href &&
+        resolvedTarget.origin === window.location.origin &&
+        (resolvedTarget.protocol === 'http:' || resolvedTarget.protocol === 'https:')) {
+      iframe.contentWindow.location.reload();
+    } else if (forceReload && iframe.src) {
       iframe.src = targetUrl;
     } else if (!iframe.src || forceReload) {
       iframe.src = targetUrl;
@@ -111,12 +117,83 @@
     if (!slide) return;
     var wraps = slide.querySelectorAll('.embed-wrap');
     wraps.forEach(function(wrap) {
+      if (wrap.dataset.loadMode === 'visible' && !wrap.getClientRects().length) return;
       if (!wrap.classList.contains('is-loaded') && !wrap.classList.contains('is-loading')) {
         startEmbedLoad(wrap);
       }
     });
   }
   window.loadSlideEmbeds = loadSlideEmbeds;
+  function configureLikeC4Presentation(wrap) {
+    if (!wrap || (!wrap.dataset.likec4Diff && wrap.dataset.likec4Walkthrough !== 'true')) return;
+    var iframe = wrap.querySelector('iframe');
+    if (!iframe || !wrap.classList.contains('is-loaded')) return;
+    if (wrap._presentationCleanup) wrap._presentationCleanup();
+    var doc;
+    try {
+      doc = iframe.contentDocument;
+      if (!doc || !doc.body) throw new Error('Embedded document is unavailable');
+    } catch (error) {
+      console.error('LikeC4 presentation requires a same-origin local export', error);
+      showEmbedFallback(wrap);
+      return;
+    }
+    var selected = false;
+    var observer = new MutationObserver(update);
+    var timeout = window.setTimeout(function() {
+      cleanup();
+      console.error('LikeC4 presentation controls were not ready', iframe.src);
+      showEmbedFallback(wrap);
+    }, getEmbedTimeout(wrap));
+    function cleanup() {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      wrap._presentationCleanup = null;
+    }
+    function update() {
+      if (wrap.dataset.likec4Walkthrough === 'true') {
+        var buttons = Array.prototype.slice.call(doc.querySelectorAll('button'));
+        if (buttons.some(function(b) { return b.textContent.trim() === 'Stop'; })) {
+          cleanup();
+          return;
+        }
+        var start = buttons.find(function(b) { return b.textContent.trim() === 'Start'; });
+        if (start) start.click();
+        return;
+      }
+      if (!selected) {
+        var option = Array.prototype.slice.call(doc.querySelectorAll('[role="option"]')).find(function(el) {
+          return el.getAttribute('value') === wrap.dataset.likec4Diff;
+        });
+        if (option) {
+          selected = true;
+          option.click();
+        } else {
+          var combo = doc.querySelector('[role="combobox"][aria-label="Model state"]');
+          if (combo && combo.getAttribute('aria-expanded') !== 'true') combo.click();
+          return;
+        }
+      }
+      var step = wrap.closest('.slide').getAttribute('data-active-step') || '1';
+      var mode = { '1': 'as-is', '2': 'to-be', '3': 'changes' }[step];
+      var radio = doc.querySelector('input[type="radio"][value="' + mode + '"]');
+      if (!radio) return;
+      if (!radio.checked) {
+        var label = doc.querySelector('label[for="' + radio.id + '"]');
+        if (label) label.click();
+        return;
+      }
+      cleanup();
+      var stateControl = doc.querySelector('[aria-label="Model state"]');
+      var statePanel = stateControl && stateControl.closest('.mantine-Paper-root');
+      if (statePanel) statePanel.style.display = 'none';
+      scheduleLikeC4ViewportTuning(wrap, true);
+    }
+    wrap._presentationCleanup = cleanup;
+    observer.observe(doc.body, { childList: true, subtree: true, attributes: true });
+    update();
+  }
+  window.configureLikeC4Presentation = configureLikeC4Presentation;
   function reloadEmbed(btn) {
     var wrap = btn.closest('.embed-wrap');
     startEmbedLoad(wrap, { forceReload: true });

@@ -8,24 +8,28 @@ Le fil rouge du talk est **AleFest Coffee** : une évolution d'architecture entr
 
 La présentation HTML enrichie se trouve dans `presentation/public/presentation-diagram-as-code.html`.
 
-Pour reconstruire les builds LikeC4 single-file utilisés par les iframes, puis servir la présentation localement :
+Avec Node.js 24 LTS (comme sur GitHub Pages) et [pnpm](https://pnpm.io) (activable via `corepack enable`), reconstruisez les diagrammes LikeC4 et lancez la présentation en local :
 
 ```bash
 cd presentation
-npm install
-npm start            # Déclenche automatiquement le build complet vers public puis démarre le serveur local Express
+pnpm install --frozen-lockfile
+pnpm start           # Déclenche automatiquement le build complet vers public puis démarre le serveur local Express
 ```
 
+pnpm range les paquets dans son store global (`presentation/pnpm-workspace.yaml` active `enableGlobalVirtualStore`) : `presentation/node_modules` ne contient que des liens, ce qui évite de copier des centaines de Mo dans le dossier synchronisé. Mermaid n'est pas une dépendance npm : le deck charge la copie versionnée `presentation/public/assets/vendor/mermaid/mermaid.min.js`.
+
 Des scripts ciblés restent également disponibles :
-- `npm run build` : génère les QR codes, les builds LikeC4 single-file et assemble le deck dans `public/`.
-- `npm run build:deck` : génère le QR code support et réassemble les slides modulaires vers `public/`.
+- `pnpm run build` : génère les QR codes configurés, les builds LikeC4 single-file et assemble le deck dans `public/`.
+- `pnpm run build:deck` : génère les QR codes du support et d'OpenFeedback, puis réassemble les slides modulaires vers `public/`.
+
+Les URL et chemins d'images QR du support et d'OpenFeedback sont définis dans `presentation/event.config.json`. La slide de clôture sépare les deux QR codes par le message de remerciement ; le questionnaire est aussi disponible sur le planning des conférences.
 
 Puis ouvrez `http://localhost:4000/presentation-diagram-as-code.html`.
 
 Pour développer et modifier les slides en direct avec rechargement automatique :
 
 ```bash
-npm run dev:deck
+pnpm run dev:deck
 ```
 
 Les vues **LikeC4** intégrées dans les diapositives se chargent de manière fluide et transparente en arrière-plan à l'arrivée sur chaque diapositive, sans bloc d'attente intrusif ni bouton intermédiaire, avec un délai de repli tolérant évitant les faux échecs locaux.
@@ -61,7 +65,7 @@ Un workflow CI/CD est fourni dans `.github/workflows/github-pages.yml`.
 Il :
 
 - installe les dépendances dans `presentation/`
-- reconstruit les assets LikeC4 (`npm run build`)
+- reconstruit les assets LikeC4 (`pnpm run build`)
 - publie `presentation/public` sur GitHub Pages
 
 Pour l'activer :
@@ -94,14 +98,22 @@ Les projets sont situés dans `presentation/likec4/projects/` :
 - `presentation/likec4/projects/coffee-v2` — **AleFest Coffee V2 - Le Café Mobile** (version démo conférence asynchrone & notifications)
 - `presentation/likec4/projects/shared` — **Spécifications et ressources partagées** (vocabulaire C4, conteneurs, composants, styles et icônes)
 
+Les deux projets utilisent [LikeC4 1.61.1](https://github.com/likec4/likec4/releases/tag/v1.61.1). Leurs liens suivent des segments horizontaux et verticaux, y compris dans les vues dynamiques en mode graphe. Le mode séquence conserve sa disposition propre.
+
+Dans les vues C2, on peut suivre séparément la création d’une commande et la consultation de son statut, ou distinguer une lecture PostgreSQL d’une écriture. La [slide 30 « Mermaid vs LikeC4 »](presentation/public/presentation-diagram-as-code.html#slide-30) compare le même C2 dessiné en Mermaid et tiré du modèle LikeC4 : 11 éléments, 19 relations. Le C2 détaillé reste accessible en un clic. Les deux formats cibles du diaporama sont la projection en **1920 × 1080** et la consultation sur **téléphone en paysage**, pas le portrait. Les [choix de dépliage et de placement](presentation/likec4/README.md#lire-les-relations-en-projection) sont propres à chaque vue.
+
+La slide 19 démarre la visite guidée native de `order_mobile_flow` (19 interactions, boutons Next / Previous). La slide 25 montre le diff `mobile_c2` de [`coffee-v1/mobile-diff.c4`](presentation/likec4/projects/coffee-v1/mobile-diff.c4), avec les états Avant → Après → Changements. Ce delta est limité au C2 ; les composants de résilience C3 restent dans coffee-v2. Les deux slides utilisent les exports HTML locaux reconstruits par `pnpm run build`, sans `preview-view` ni serveur LikeC4 en direct.
+
 Pour lancer un projet LikeC4 en local :
 
 ```bash
 cd presentation/likec4/projects/coffee-v2
-npx likec4 serve
+pnpm exec likec4 serve
 ```
 
 Vous pouvez faire la même chose avec `presentation/likec4/projects/coffee-v1` pour explorer l'architecture initiale.
+
+Pour tester les diffs de modèle LikeC4 sur AleFest sans toucher au diaporama, ouvrez le laboratoire [`presentation/likec4/atelier-diffs/`](presentation/likec4/atelier-diffs/README.md). Il contient deux aperçus statiques, des parcours de lecture et des essais à faire sur une copie jetable.
 
 ## Fichiers clés
 
@@ -132,6 +144,7 @@ Vous pouvez faire la même chose avec `presentation/likec4/projects/coffee-v1` p
 │   │   ├── assets/                    # Bundles LikeC4 compilés (single-file) et médias
 │   │   └── presentation-diagram-as-code.html
 │   ├── likec4/
+│   │   ├── atelier-diffs/             # Laboratoire des diffs LikeC4 (hors diaporama)
 │   │   └── projects/                  # Modèles LikeC4 sources (coffee-v1, coffee-v2, shared)
 │   ├── build-deck.js                  # Assemblage modulaire du deck HTML autonome
 │   ├── build-single-assets.js         # Compilation LikeC4 vers assets publics

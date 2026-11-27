@@ -16,7 +16,8 @@ mkdir -p "$OUT_PATH/.github/workflows" "$OUT_PATH/likec4/projects"
 
 echo "[2/7] Copie des fichiers strictement nécessaires"
 cp "$SRC_DIR/package.json" "$OUT_PATH/"
-cp "$SRC_DIR/package-lock.json" "$OUT_PATH/"
+cp "$SRC_DIR/pnpm-lock.yaml" "$OUT_PATH/"
+cp "$SRC_DIR/pnpm-workspace.yaml" "$OUT_PATH/"
 cp "$SRC_DIR/build-single-assets.js" "$OUT_PATH/"
 cp "$SRC_DIR/build-deck.js" "$OUT_PATH/"
 cp "$SRC_DIR/generate-qr.js" "$OUT_PATH/"
@@ -56,21 +57,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build presentation assets
-        run: npm run build
+        run: pnpm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -147,14 +151,14 @@ Repo minimal pour builder et publier la présentation sur GitHub Pages.
 
 ## Local
 
-- `npm ci`
-- `npm run build`
+- `pnpm install --frozen-lockfile`
+- `pnpm run build`
 
 Le site statique servi par Pages est dans `public/`.
 MD
 
 echo "[4/7] Validation build"
-(cd "$OUT_PATH" && npm ci && npm run build)
+(cd "$OUT_PATH" && pnpm install --frozen-lockfile && pnpm run build)
 
 echo "[5/7] Copie du code source LikeC4 dans public/"
 SOURCE_OUT="$OUT_PATH/public/likec4-source"

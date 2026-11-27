@@ -38,7 +38,7 @@ function ensureDir(dirPath) {
 function ensureLikeC4Installed() {
   if (!fs.existsSync(likec4CliEntry)) {
     throw new Error(
-      `Entrée CLI LikeC4 introuvable: ${likec4CliEntry}. Exécute d'abord "npm install" dans presentation/.`
+      `Entrée CLI LikeC4 introuvable: ${likec4CliEntry}. Exécute d'abord "pnpm install" dans presentation/.`
     );
   }
 }

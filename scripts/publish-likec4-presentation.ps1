@@ -21,7 +21,8 @@ New-Item -ItemType Directory -Force -Path (Join-Path $OutPath "likec4/projects")
 
 Write-Host "[2/7] Copie des fichiers strictement nécessaires"
 Copy-Item (Join-Path $SrcDir "package.json") $OutPath
-Copy-Item (Join-Path $SrcDir "package-lock.json") $OutPath
+Copy-Item (Join-Path $SrcDir "pnpm-lock.yaml") $OutPath
+Copy-Item (Join-Path $SrcDir "pnpm-workspace.yaml") $OutPath
 Copy-Item (Join-Path $SrcDir "build-single-assets.js") $OutPath
 Copy-Item (Join-Path $SrcDir "build-deck.js") $OutPath
 Copy-Item (Join-Path $SrcDir "generate-qr.js") $OutPath
@@ -71,21 +72,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: package-lock.json
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build presentation assets
-        run: npm run build
+        run: pnpm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -162,16 +166,16 @@ Repo minimal pour builder et publier la présentation sur GitHub Pages.
 
 ## Local
 
-- `npm ci`
-- `npm run build`
+- `pnpm install --frozen-lockfile`
+- `pnpm run build`
 
 Le site statique servi par Pages est dans `public/`.
 "@ | Set-Content -NoNewline (Join-Path $OutPath "README.md")
 
 Write-Host "[4/7] Validation build"
 Push-Location $OutPath
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 Pop-Location
 
 Write-Host "[5/7] Copie du code source LikeC4 dans public/"

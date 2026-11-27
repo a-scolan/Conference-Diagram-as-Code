@@ -1,0 +1,23 @@
+diff tablette '02 · Remplacer l’écran barista' {
+  description 'Hypothèse d’atelier, pas une décision de la V2. La tablette remplace l’écran fixe ; le barista et la préparation restent.'
+  remove {
+    alefestCoffee.baristaScreen
+  }
+  add {
+    extend alefestCoffee {
+      tablette = App 'Tablette barista'
+    }
+    barista -[uses]-> alefestCoffee.tablette 'Voir les cafés à préparer'
+    alefestCoffee.tablette -[calls]-> alefestCoffee.preparationService 'Suivre la file'
+  }
+}
+
+diff statut '03 · Recevoir le statut au comptoir' {
+  description 'Hypothèse d’atelier : remplacer la consultation du statut par un abonnement, sans toucher à la création de commande.'
+  remove {
+    alefestCoffee.counterApp -[calls]-> alefestCoffee.orderService 'Consulter le statut'
+  }
+  add {
+    alefestCoffee.orderService -[async]-> alefestCoffee.counterApp 'Diffuser le statut'
+  }
+}

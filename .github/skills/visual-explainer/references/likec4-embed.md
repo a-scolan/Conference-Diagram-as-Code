@@ -272,21 +272,17 @@ The Fit View / Zoom Out automation only works for **same-origin** embeds (local 
 
 ### Approach 1: Local HTML Export (file://)
 
-LikeC4 can export a self-contained HTML file via the CLI:
+Build a self-contained HTML file with the project's installed LikeC4 CLI:
 
 ```bash
-# Export from a LikeC4 project
-npx likec4 export html -o ./exports/architecture.html
-
-# Or export a specific view
-npx likec4 export html --view system-overview -o ./exports/overview.html
+npx likec4 build . --output ./exports --output-single-file --use-hash-history
 ```
 
-The exported `.htm` / `.html` file contains the full React app with all views. Use a `file://` URL in `data-src`:
+The generated `exports/index.html` contains the viewer with all views. For right-angle connectors, set `styles.defaults.view.routing` to `"ortho"` in the LikeC4 project config before building; no iframe CSS is needed. Sequence mode keeps its own layout. Select a view using the hash in `data-src`:
 
 ```html
 <iframe
-  data-src="file:///C:/path/to/project/exports/architecture.html#/project/my-project/view/system-overview/"
+  data-src="file:///C:/path/to/project/exports/index.html#/project/my-project/view/system-overview/"
   ...
 ></iframe>
 ```
@@ -294,6 +290,22 @@ The exported `.htm` / `.html` file contains the full React app with all views. U
 **URL structure:** `file:///absolute/path/to/export.html#/project/{project-name}/view/{view-id}/`
 
 **Hash fragment:** LikeC4 exports use client-side routing. Append `#/project/{project}/view/{view-id}/` to open directly on a specific view. Without it, the user lands on the default project list.
+
+If an edge reads `[...]`, LikeC4 has merged relationships with different labels. In the source view, use `include source -> target with { multiple true }` when the audience needs to distinguish the operations. If two levels describe the same call, give the merged edge a business label instead. Adjust [`rank` and `autoLayout`](https://likec4.dev/dsl/views/layout/) in the view and check the rebuilt diagram at the size of the slide pane; iframe zoom cannot separate overlapping labels.
+
+If the labels no longer overlap but are still too small to project, give the diagram more of the slide. If that is not enough, embed a view focused on the path discussed, show the matching source excerpt, and link to the full view next to the diagram. Leave the original overview as the default drill-down.
+
+For this conference deck, check the public slide at 1920 × 1080 and on a landscape phone. If fitting the graph makes its labels disappear on the phone, show the same named connections as short, readable paths. Link to the interactive view and keep the source excerpt one tap away.
+
+Fix layout with native LikeC4 features only, so the audience can reproduce it from the sources and the CLI:
+
+- `autoLayout`, `rank` and spacing in the view;
+- `include a -> b with { title '…' }` to shorten or wrap one label in this view only;
+- a saved manual layout: drag the nodes in the LikeC4 editor, which writes `.likec4/<view-id>.likec4.snap` next to the project. The export reuses it. Run `likec4 validate --layout` after model changes to find stale snapshots.
+
+Fit View frames nodes, not edge labels. Graphviz sometimes puts an edge label outside its parent frame, and then the label is cut at the iframe edge even after fitting. Widen that frame in a saved layout so it contains the label. Don't zoom out to make room.
+
+Never inject CSS into the iframe, or zoom or transform its content, to move nodes or enlarge labels. That rendering exists only in the deck and cannot be reproduced. To compare two versions of a model, give their views the same placement so the eye finds each element in the same spot.
 
 #### Browser Configuration for file:// iframes
 
@@ -386,6 +398,31 @@ Use the dev server URL in `data-src`:
 - **Button sizing**: Controls are 32×32px minimum, meeting WCAG 2.5.8 touch target requirements
 
 ## Multiple Embeds
+
+### Model diffs and guided walkthroughs in local exports
+
+For conference decks, keep the viewer in a same-origin HTML export. Do not
+depend on MCP `preview-view` or a running LikeC4 server. In this workspace,
+`likec4-embeds.js` supports two opt-in attributes on `.embed-wrap`:
+
+- `data-likec4-diff="mobile_c2"` selects a model diff by its option `value`.
+  The enclosing slide's `data-active-step` selects `1` = As-is, `2` = To-be,
+  `3` = Changes. Call `configureLikeC4Presentation(wrap)` when the step changes.
+  Deck buttons replace the native state panel; keep a compact added/modified
+  legend alongside them. These states are not encoded in LikeC4's URL.
+- `data-likec4-walkthrough="true"` starts the native dynamic-view walkthrough.
+  Use `data-likec4-fit-on-load="false"` so Fit View does not override its
+  step-focused camera. Navigate with the viewer's Next / Previous controls.
+
+Wait for controls using a bounded `MutationObserver`, not fixed sleeps.
+Disconnect on completion, timeout, or a replacement request. A timeout or
+cross-origin DOM failure must show the existing fallback with instructions
+for selecting the diff or starting the tour manually.
+
+For a C2 diff, exclude C3 additions from the delta itself, not just the view:
+LikeC4 can otherwise mark unchanged aggregate C2 edges as modified.
+Explicitly include system boundaries in both states. For dynamic views, use
+the base export without a diff: LikeC4 1.61.0 can misrender As-is sequences.
 
 You can have multiple `slide--embed` slides in a deck — each with a different `data-src`. The IntersectionObserver pattern handles them independently:
 

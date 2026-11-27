@@ -1,0 +1,5 @@
+diff statutConcurrent 'Alternative · Supprimer le suivi au comptoir' {
+  remove {
+    alefestCoffee.counterApp -[calls]-> alefestCoffee.orderService 'Consulter le statut'
+  }
+}

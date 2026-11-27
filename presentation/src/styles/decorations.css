@@ -354,6 +354,77 @@
   }
 }
 
+@media screen and (orientation: portrait) and (max-width: 600px) {
+  .slide--outro {
+    padding: clamp(8px, 2vh, 16px) clamp(12px, 4vw, 20px);
+  }
+  .slide--content.slide--outro .slide__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: 0;
+    row-gap: clamp(6px, 1vh, 10px);
+  }
+  .slide--outro .outro-main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .slide--outro .slide__label {
+    font-size: max(12px, calc(6px + var(--font-bump)));
+    margin-bottom: 4px;
+  }
+  .slide--outro .slide__heading {
+    font-size: calc(26px + var(--font-bump));
+    margin-bottom: 4px;
+  }
+  .slide--outro .slide__subtitle {
+    font-size: calc(10px + var(--font-bump));
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .slide--outro .outro-tags {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .slide--outro .outro-tags .badge {
+    font-size: max(12px, calc(6px + var(--font-bump)));
+    padding: 2px 6px;
+  }
+  .slide--outro .outro-speaker p {
+    font-size: calc(8px + var(--font-bump));
+  }
+  .slide--outro .outro-qr-card {
+    grid-template-columns: minmax(70px, 0.8fr) minmax(0, 2fr);
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    justify-self: center;
+    width: min(100%, 400px);
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .slide--outro .outro-qr-card--support { grid-column: 1; grid-row: 1; }
+  .slide--outro .outro-qr-card--feedback { grid-column: 1; grid-row: 3; }
+  .slide--outro .outro-qr-card .qr-spotlight {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(100%, 88px);
+    padding: 4px;
+  }
+  .slide--outro .outro-qr__title {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: calc(10px + var(--font-bump));
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+  .slide--outro .outro-qr__url {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: max(12px, calc(7px + var(--font-bump)));
+    margin-top: 0;
+    padding: 4px 6px;
+  }
+}
+
 /* ==========================================================================
    MOBILE LANDSCAPE COMPACT RULES (Écran paysage compact <= 560px)
    ========================================================================== */
@@ -1407,9 +1478,10 @@
     padding: clamp(6px, 1.5vh, 12px) clamp(16px, 3vw, 28px) !important;
   }
   .slide--outro .slide__inner {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr) !important;
-    gap: 14px !important;
-    align-items: center !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) !important;
+    column-gap: clamp(6px, 1vw, 14px) !important;
+    row-gap: 0 !important;
+    align-items: stretch !important;
     max-height: 94vh !important;
   }
   .slide--outro .slide__label {
@@ -1437,23 +1509,20 @@
   .slide--outro .outro-speaker p {
     font-size: 10.5px !important;
   }
-  .slide--outro .outro-qr-pane {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-  }
   .slide--outro .outro-qr-card {
-    padding: 6px 10px !important;
+    padding: 6px !important;
     border-radius: 14px !important;
     max-width: 200px !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
   .slide--outro .outro-qr__title {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
     margin: 0 0 4px 0 !important;
+    white-space: normal !important;
   }
   .slide--outro .outro-qr-card .qr-spotlight {
-    width: clamp(65px, 20vh, 85px) !important;
+    width: min(100%, clamp(65px, 20vh, 95px)) !important;
     padding: 3px !important;
   }
   .slide--outro .outro-qr__url {

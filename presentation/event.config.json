@@ -18,6 +18,7 @@
   },
   "feedback": {
     "caption": "OpenFeedback",
-    "qrImage": "./assets/presentation-qr.png"
+    "url": "https://openfeedback.io/sBSRvQdfgZv87UJ1Zr8p/2026-11-27/df26-025",
+    "qrImage": "./assets/feedback-qr.png"
   }
 }

@@ -1,0 +1,10 @@
+// Même identifiant : le contrat et le flux forment un seul diff.
+diff notification {
+  add {
+    extend alefestCoffee.eventBus {
+      #mobile
+      metadata { audience 'stand et notifications' }
+      link https://www.rabbitmq.com/tutorials/tutorial-three-javascript 'Publication et abonnés'
+    }
+  }
+}

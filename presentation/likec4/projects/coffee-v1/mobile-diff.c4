@@ -1,0 +1,56 @@
+// Delta C2 uniquement : les composants de résilience C3 restent dans coffee-v2.
+diff mobile_c2 'V1 → V2 · Commande mobile' {
+  description 'Ouverture au système festival et notifications, sans changement des composants internes.'
+  remove {
+    festivalier -[uses]-> alefestCoffee.counterApp 'Passe sa commande au comptoir'
+  }
+  add {
+    extend festivalSystem {
+      festivalApp = Container_MobileApp 'Application Festival' {
+        technology 'React Native, Expo'
+        description 'Application mobile officielle utilisée par les festivaliers.'
+        style { icon @/lucide-static/smartphone.svg }
+      }
+      festivalService = Container_Api 'Service Festival' {
+        technology 'Node.js, Express'
+        description 'Backend partenaire qui expose les APIs festival.'
+        style { icon @/lucide-static/server.svg }
+      }
+    }
+    extend alefestCoffee {
+      notificationService = Container_Api 'Service Notification' {
+        technology 'Node.js, Firebase Admin SDK, RabbitMQ client'
+        description 'Consomme les événements de statut et envoie les notifications push.'
+        style { icon @/lucide-static/bell-ring.svg }
+      }
+    }
+    festivalier -[uses]-> festivalSystem.festivalApp 'Commande mobile et suivi'
+    festivalier -[uses]-> alefestCoffee.counterApp 'Commande au comptoir (fallback)'
+    festivalSystem.festivalApp -[calls]-> festivalSystem.festivalService 'API mobile festival' {
+      technology 'HTTPS'
+    }
+    festivalSystem.festivalService -[uses]-> alefestCoffee.orderService 'Intégration des commandes partenaire' {
+      technology 'HTTPS'
+    }
+    alefestCoffee.eventBus -[async]-> alefestCoffee.notificationService 'Livre order.preparing / order.ready' {
+      technology 'AMQP'
+    }
+    alefestCoffee.notificationService -[uses]-> festivalSystem.festivalApp 'Envoie push notification' {
+      technology 'Firebase Cloud Messaging'
+    }
+  }
+}
+
+views 'C2' {
+  view pr_mobile_c2 {
+    title 'Revue C2 · Commande mobile et notifications'
+    description 'Delta ciblé de la V1 vers la V2 : le comptoir reste disponible en repli.'
+    include festivalier, festivalSystem, alefestCoffee
+    include festivalSystem.festivalApp, festivalSystem.festivalService,
+            alefestCoffee.counterApp, alefestCoffee.orderService,
+            alefestCoffee.eventBus, alefestCoffee.notificationService
+    include alefestCoffee.counterApp -> alefestCoffee.orderService with { multiple true }
+    autoLayout LeftRight 300 130
+    rank same { alefestCoffee.counterApp, alefestCoffee.notificationService }
+  }
+}

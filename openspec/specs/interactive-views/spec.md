@@ -14,7 +14,11 @@ La présentation doit permettre de confronter sur une même diapositive l'approc
 
 #### Scenario: Bascule vers le mode LikeC4
 - **WHEN** L'orateur clique sur le bouton `.c2-unified__toggle`
-- **THEN** L'attribut `data-view` passe à `"likec4"`, le texte du bouton devient `"Mermaid"`, le volet Mermaid se masque et le volet LikeC4 affiche le modèle `.c4` textuel ainsi que l'iframe interactive LikeC4 correspondante.
+- **THEN** Le volet Mermaid laisse place au même C2 tiré du modèle LikeC4 (`c2_compact`) : mêmes 11 éléments et mêmes 19 relations typées que le Mermaid. En projection 1920 × 1080, l'extrait `.c4` et le schéma s'affichent côte à côte. Le bouton permet de revenir à Mermaid ; « C2 détaillé » ouvre `c2_containers` et ses libellés complets dans un autre onglet.
+
+#### Scenario: Consultation rapide sur téléphone en paysage
+- **WHEN** Le lecteur ouvre le volet LikeC4 sur un téléphone en paysage
+- **THEN** Trois repères de lecture s'affichent à côté du schéma entier. « Afficher le code .c4 » remplace ces repères par l'extrait source, et « Agrandir le schéma » ouvre la vue interactive dans son propre onglet.
 
 #### Scenario: Retour vers le mode Mermaid
 - **WHEN** L'orateur clique une nouvelle fois sur le bouton

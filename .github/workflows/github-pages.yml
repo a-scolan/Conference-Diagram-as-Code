@@ -22,23 +22,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: presentation/package.json
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: presentation/package-lock.json
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: presentation/pnpm-lock.yaml
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
         working-directory: presentation
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build presentation assets
         working-directory: presentation
-        run: npm run build
+        run: pnpm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

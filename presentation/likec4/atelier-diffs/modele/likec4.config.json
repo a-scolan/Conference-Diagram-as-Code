@@ -1,0 +1,6 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "alefest-diffs",
+  "title": "AleFest Coffee — atelier des diffs",
+  "styles": { "defaults": { "view": { "routing": "ortho" } } }
+}

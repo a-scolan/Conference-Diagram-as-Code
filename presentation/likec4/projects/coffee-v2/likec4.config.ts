@@ -8,5 +8,10 @@ export default defineConfig({
   },
   imageAliases: {
     '@': '../shared/images/'
+  },
+  styles: {
+    defaults: {
+      view: { routing: 'ortho' }
+    }
   }
 })

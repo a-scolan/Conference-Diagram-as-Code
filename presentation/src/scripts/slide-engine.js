@@ -544,21 +544,20 @@
       }
     } else if(slide.classList.contains('slide--c2-evolution')){
       slide.setAttribute('data-active-step',step);
-      var codeBlocks=slide.querySelectorAll('.slide__code-block');
-      codeBlocks.forEach(function(cb){
-        cb.setAttribute('data-active-step',step);
+      slide.querySelectorAll('[data-step-target]').forEach(function(button){
+        button.setAttribute('aria-expanded',String(step==='all'||button.dataset.stepTarget===step));
       });
-      if(step==='4'){
-        if(typeof window.activateSlideCodeTab==='function'){
-          window.activateSlideCodeTab(slide,'views');
-        }
-      } else {
-        if(typeof window.activateSlideCodeTab==='function'){
-          window.activateSlideCodeTab(slide,'model');
-        }
-      }
+      window.activateSlideCodeTab(slide,step==='4'?'views':'model');
     } else {
       slide.setAttribute('data-active-step',step);
+      if (slide.classList.contains('slide--model-diff')) {
+        slide.querySelectorAll('[data-step-target]').forEach(function(button) {
+          button.setAttribute('aria-pressed', String(button.dataset.stepTarget === step));
+        });
+        if (typeof window.configureLikeC4Presentation === 'function') {
+          window.configureLikeC4Presentation(slide.querySelector('[data-likec4-diff]'));
+        }
+      }
       var codeBlocks=slide.querySelectorAll('.slide__code-block');
       codeBlocks.forEach(function(cb){
         cb.setAttribute('data-active-step',step);

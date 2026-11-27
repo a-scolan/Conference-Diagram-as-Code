@@ -1,0 +1,133 @@
+// Partie C3 du même diff : même identifiant, donc fusionnée avec v2-mobile.c4.
+diff v2 {
+  add {
+    extend alefestCoffee.orderService {
+      orderController = Component 'Order Controller' {
+        technology 'Express Router'
+        description '''
+          Point d'entrée REST (POST /orders). Valide le payload et délègue au gestionnaire de commande.
+        '''
+      }
+
+      outboxWriter = Component 'Outbox Writer' {
+        technology 'TypeORM / Knex'
+        description '''
+          Écrit la commande et l'événement dans une seule transaction ACID PostgreSQL pour éliminer la double écriture.
+        '''
+      }
+
+      outboxRelay = Component 'Outbox Relay Worker' {
+        technology 'Node.js Background Worker'
+        description '''
+          Dépile les événements outbox non publiés et les transmet à RabbitMQ avec Publisher Confirms.
+        '''
+      }
+    }
+
+    extend alefestCoffee.database {
+      ordersTable = Component 'Table orders' {
+        technology 'PostgreSQL Table'
+        description '''
+          Stockage des commandes clients, montants et états de préparation.
+        '''
+      }
+
+      outboxEventsTable = Component 'Table outbox_events' {
+        technology 'PostgreSQL Table'
+        description '''
+          Tampon transactionnel d'événements garantissant le zero message loss si RabbitMQ est indisponible.
+        '''
+      }
+    }
+
+    extend alefestCoffee.eventBus {
+      ordersExchange = Component 'Exchange orders.direct' {
+        technology 'AMQP Direct Exchange'
+        description '''
+          Exchange principal routant les messages vers les files applicatives.
+        '''
+      }
+
+      ordersPlacedQueue = Component 'Queue orders.placed' {
+        technology 'RabbitMQ Quorum Queue'
+        description '''
+          File hautement disponible basée sur Raft avec persistance disque et réplication quorum.
+        '''
+      }
+
+      statusQueue = Component 'Queue orders.status' {
+        technology 'RabbitMQ Quorum Queue'
+        description '''
+          File d'événements de statuts (preparing, ready) pour les notifications.
+        '''
+      }
+
+      dlxExchange = Component 'Exchange orders.dlx' {
+        technology 'Dead Letter Exchange'
+        description '''
+          Exchange de secours recevant les messages rejetés ou ayant dépassé les quotas de retries.
+        '''
+      }
+
+      deadLetterQueue = Component 'Queue orders.dlq' {
+        technology 'Dead Letter Queue'
+        description '''
+          File d'isolation pour inspection et rejeu manuel des messages corrompus (poison pills).
+        '''
+      }
+    }
+
+    extend alefestCoffee.preparationService {
+      amqpConsumer = Component 'AMQP Consumer' {
+        technology 'amqplib'
+        description '''
+          Souscrit à orders.placed avec prefetch limité et manual ACK après prise en charge.
+        '''
+      }
+
+      idempotencyGuard = Component 'Idempotency Guard' {
+        technology 'In-memory / Redis Cache'
+        description '''
+          Vérifie l'ID du message pour éviter tout doublon en cas de reconnexion ou rejeu réseau.
+        '''
+      }
+
+      baristaQueueManager = Component 'Barista Queue Manager' {
+        technology 'Domain Service'
+        description '''
+          Gère l'ordonnancement FIFO de la file de tasses et la transition des statuts barista.
+        '''
+      }
+
+      wsBroadcaster = Component 'WebSocket Broadcaster' {
+        technology 'WebSocket / ws'
+        description '''
+          Pousse en temps réel la liste mise à jour des commandes vers les écrans barista.
+        '''
+      }
+    }
+
+    alefestCoffee.orderService.orderController -[calls]-> alefestCoffee.orderService.outboxWriter 'Transmet la commande validée'
+    alefestCoffee.orderService.outboxWriter -[writes]-> alefestCoffee.database.ordersTable 'INSERT transactionnel (commande)'
+    alefestCoffee.orderService.outboxWriter -[writes]-> alefestCoffee.database.outboxEventsTable 'INSERT transactionnel (événement)'
+    alefestCoffee.orderService.outboxRelay -[reads]-> alefestCoffee.database.outboxEventsTable 'SELECT unpublished events'
+    alefestCoffee.orderService.outboxRelay -[writes]-> alefestCoffee.database.outboxEventsTable 'UPDATE status = published'
+    alefestCoffee.orderService.outboxRelay -[async]-> alefestCoffee.eventBus.ordersExchange 'Publie order.placed (avec Confirms)'
+
+    alefestCoffee.eventBus.ordersExchange -[async]-> alefestCoffee.eventBus.ordersPlacedQueue 'Route vers binding order.placed'
+    alefestCoffee.eventBus.ordersExchange -[async]-> alefestCoffee.eventBus.statusQueue 'Route vers binding order.*'
+    alefestCoffee.eventBus.ordersPlacedQueue -[async]-> alefestCoffee.eventBus.dlxExchange 'NACK / TTL retry dépassé'
+    alefestCoffee.eventBus.dlxExchange -[async]-> alefestCoffee.eventBus.deadLetterQueue 'Archive pour diagnostic'
+
+    alefestCoffee.preparationService.amqpConsumer -[calls]-> alefestCoffee.preparationService.idempotencyGuard 'Vérifie unicité (messageId)'
+    alefestCoffee.preparationService.idempotencyGuard -[calls]-> alefestCoffee.preparationService.baristaQueueManager 'Transmet nouvelle commande'
+    alefestCoffee.preparationService.baristaQueueManager -[calls]-> alefestCoffee.preparationService.wsBroadcaster 'Notifie mise à jour de file'
+    alefestCoffee.preparationService.baristaQueueManager -[async]-> alefestCoffee.eventBus.ordersExchange 'Publie order.preparing / order.ready'
+
+    alefestCoffee.counterApp -[calls]-> alefestCoffee.orderService.orderController 'POST /orders'
+    festivalSystem.festivalService -[calls]-> alefestCoffee.orderService.orderController 'POST /orders'
+    alefestCoffee.eventBus.ordersPlacedQueue -[async]-> alefestCoffee.preparationService.amqpConsumer 'Livre message (attente ACK)'
+    alefestCoffee.eventBus.statusQueue -[async]-> alefestCoffee.notificationService 'Livre order.preparing / order.ready'
+    alefestCoffee.preparationService.wsBroadcaster -[calls]-> alefestCoffee.baristaScreen 'Push WebSocket file temps réel'
+  }
+}

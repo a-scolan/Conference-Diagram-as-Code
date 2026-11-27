@@ -363,21 +363,19 @@ Ce document reflète la réalité exacte du deck HTML projeté lors de la sessio
 ### Slide 17 — Évolution du modèle
 - **Fichier :** [presentation/src/slides/17-live-coding.html](presentation/src/slides/17-live-coding.html)
 - **Contenu projeté :**
-  - Titre : *Faire évoluer le diagramme d'architecture devient simple comme bonjour*
-  - Vue détaillée en split direct à 2/3 (code large) :
-    - Volet gauche à deux onglets avec badge *diff* :
-      - *Onglet 1 (`system-model.c4`) :* ajouts en vert du système partenaire `festivalSystem`, du `notificationService` branché sur RabbitMQ, et des flux commande mobile / Firebase.
-      - *Onglet 2 (`system-views.c4`) :* mise à jour du sélecteur pour inclure le système partenaire `festivalSystem, festivalSystem.*` et colorer le bus en ambre.
-    - Iframe LikeC4 interactive de `coffee-v2` affichant la nouvelle architecture conteneurs.
+  - Titre : *Commande mobile : ce qui change en V2*
+  - À gauche, trois extraits du modèle : l’application et l’API du festival, le service de notifications, puis le comptoir conservé en secours. L’onglet `system-views.c4` montre le sélecteur du partenaire et le style du bus.
+  - À droite, le C2 entier de la V2 en cartes compactes (19 relations), disposé comme le C2 V1 de la slide 15. On suit la commande **Application Festival → Service Festival → Commandes**, puis le statut **RabbitMQ → Notifications → Application Festival**. « C2 détaillé » ouvre le même C2 avec ses libellés complets.
+  - Sur téléphone en paysage, le schéma reste entier. « Lire le code » affiche les extraits ; le bouton ↗ ouvre la même vue LikeC4 dans un autre onglet.
 - **Action scénique :** Ralentir le débit de voix. Avancer au clavier pour révéler les ajouts dans le modèle, puis basculer automatiquement sur la vue pour montrer l'inclusion du partenaire.
 
 - **Mots-clés :**
-    - Split 2/3 code large avec badge 'diff'
+    - Deux trajets : commande à l’aller, notification au retour
     - 1. Modèle : Système partenaire + Notification Service + flux
     - 2. Vues : inclusion de festivalSystem.* et mise en valeur du bus
     - Le graphe C2 s'adapte automatiquement sans souris
 - **Verbatim oral (75 s — rythme calme et posé) :**
-  > « Regardez ce diff. En vert : exactement ce que nous ajoutons. D'abord dans system-model.c4 : nous déclarons le système externe du festival avec son application mobile, nous ajoutons un notificationService branché sur notre bus RabbitMQ existant sans toucher au reste, puis nous tirons les nouvelles flèches de commande mobile et de push notification. Ensuite, basculons sur system-views.c4 : nous ajoutons simplement le système partenaire dans notre sélecteur include festivalSystem, festivalSystem.*. Regardez à droite : le diagramme C2 a intégré le système partenaire et réorganisé le graphe instantanément. En quelques lignes de code partagées entre modèle et vue, l'architecture a absorbé l'intégration sans qu'on ait déplacé un seul rectangle à la souris. »
+  > « Suivez d’abord la commande : l’appli appelle l’API du festival, qui transmet la commande au service que le comptoir utilisait déjà. Maintenant, suivez la flèche dans l’autre sens : quand le café change de statut, RabbitMQ prévient le nouveau service Notifications. C’est lui qui envoie le push à l’appli. Le comptoir reste disponible. Dans system-views.c4, le sélecteur festivalSystem.* suffit pour montrer les deux conteneurs du partenaire. Si vous voulez vérifier chaque appel, le C2 détaillé est juste là. »
 - **Substance & Preuve :** Moment fort de démonstration : le passage V1 → V2 se lit comme un simple `git diff` de modèle et de vue projetée.
 - **Beat narratif :** Climax démonstratif de l'Acte 2. Le diff d'architecture en direct.
 
@@ -400,18 +398,18 @@ Ce document reflète la réalité exacte du deck HTML projeté lors de la sessio
 ### Slide 19 — Séquence mobile
 - **Fichier :** [presentation/src/slides/19-sequence-mobile.html](presentation/src/slides/19-sequence-mobile.html)
 - **Contenu projeté :**
-  - Titre : *Vue dynamique : dérouler le scénario étape par étape*
-  - Split deux tiers / un tiers :
-    - Code source DSL `dynamic view order_mobile_flow` : étapes chronologiques (1. Commande, 2. Préparation barista, 3. Notification & retrait) avec note de synchronisation sur les identifiants réels.
-    - Iframe compilée LikeC4 Use Case / Dynamic view navigable.
-- **Action scénique :** Pointer les trois blocs de commentaires dans le code (1. Commande, 2. Préparation, 3. Notification), insister sur la synchronisation garantie.
+  - Titre : *Vue dynamique : suivre une commande*
+  - Diagramme LikeC4 pleine largeur, export HTML local de `order_mobile_flow`.
+  - Visite guidée native démarrée sur l'interaction 1/19 ; commandes Next / Previous et bouton Recommencer.
+  - Repère court : Commande → Préparation → Notification & retrait.
+- **Action scénique :** Avancer avec Next dans l'iframe ; LikeC4 met en évidence l'interaction et les participants. Commenter la commande, la préparation puis la notification. Aucun `preview-view` ni serveur LikeC4 en direct.
 
 - **Mots-clés :**
     - dynamic view : scénario sur les composants réels du modèle
     - 1. Commande mobile → 2. Préparation barista → 3. Push & retrait
-    - Synchronisation stricte : zéro divergence possible avec les IDs réels
+    - Références du scénario vérifiées avec le modèle
 - **Verbatim oral (60 s) :**
-  > « Habituellement, pour valider un scénario, on ouvre un autre outil et on dessine un diagramme de séquence UML qui sera oublié dans deux semaines. Regardez ce que permet LikeC4 : une dynamic view. Dans le même modèle, nous décrivons la chronologie : étape 1, commande depuis l'app festival ; étape 2, préparation par le barista ; étape 3, notification push et retrait au stand. Et observez le diagramme à droite : LikeC4 numérote les flux directement sur les composants réels de notre architecture. Comme ces étapes s'appuient sur les identifiants stricts de nos conteneurs réels, si un service est renommé ou supprimé, la séquence reste synchronisée ou la CI lève une erreur. Votre diagramme de séquence ne peut plus mentir. »
+  > « Suivons une commande. Le festivalier choisit son café dans l'application ; la requête arrive au service de commandes. Celui-ci persiste puis publie un événement. La préparation prend le relais, sans retenir le festivalier au stand. Quand le café est prêt, un autre événement déclenche le push. À chaque clic, LikeC4 met en évidence une interaction sur les éléments de notre modèle. Ce n'est pas un second dessin à maintenir : les références sont vérifiées avec l'architecture. »
 - **Substance & Preuve :** LikeC4 sait générer des vues comportementales séquentielles directement sur le modèle statique, sans recréer un diagramme de séquence jetable.
 - **Beat narratif :** Preuve du dynamisme comportemental sur source unique.
 
@@ -514,20 +512,20 @@ Ce document reflète la réalité exacte du deck HTML projeté lors de la sessio
 ### Slide 25 — La pull request
 - **Fichier :** [presentation/src/slides/25-la-pull-request.html](presentation/src/slides/25-la-pull-request.html)
 - **Contenu projeté :**
-  - Parcours intégré en 3 temps (pilotable au clavier ou au clic) :
-    - *Étape 1 :* Diagramme Mermaid `gitGraph` interactif (zoom/pan) montrant la branche `feat/alefest_coffee_v2` divergeant de `main`, les commits `fix #1` et `fix #2` sur `main`, et le bouton `Ouvrir la PR`.
-    - *Étape 2 :* Ouverture de la Pull Request directement positionnée sur l'onglet **Code C4** (`diff` du code source LikeC4).
-    - *Étape 3 :* Bascule sur le **Diff visuel (slider)** avant/après manipulable en direct.
-- **Action scénique :** Présenter d'abord la branche sur le GitGraph (Étape 1). Appuyer sur la touche suivante pour ouvrir la PR sur le diff de code C4 (Étape 2), commenter la concision des modifications. Appuyer à nouveau pour basculer sur le diff visuel et faire glisser le slider devant la salle (Étape 3).
+  - Diff LikeC4 pleine largeur, vue C2 ciblée `pr_mobile_c2`, export HTML local coffee-v1.
+  - Trois états pilotables au clavier ou au clic : Avant → Après → Changements.
+  - Delta `mobile_c2` : application festival, backend partenaire et notifications ; comptoir conservé en repli. Aucun composant C3 dans ce delta.
+  - Une phrase projetée et une légende compacte ; plus de GitGraph ni de modal PR.
+- **Action scénique :** Montrer le chemin comptoir en Avant. Passer en Après pour révéler la commande mobile et les notifications. Finir sur Changements et pointer les ajouts verts et le lien comptoir modifié. Il s'agit d'une revue de delta de modèle, pas d'un diff automatique entre deux branches Git.
 
 - **Mots-clés :**
-    - Étape 1 : GitGraph (branche feat/alefest_coffee_v2)
-    - Étape 2 : Ouverture PR sur le Diff de code LikeC4
-    - Étape 3 : Bascule sur le Diff visuel interactif avec slider
+    - Avant → Après → Changements, même mise en page
+    - Trois conteneurs ajoutés au niveau C2
+    - Comptoir conservé en fallback
     - Relecture transverse : dev, archi, sécurité avant merge sur main
 - **Verbatim oral (60 s) :**
-  > « Et où pose-t-on ces questions ? Là où les développeurs travaillent déjà : dans la Pull Request. Regardez ce GitGraph : la branche feat/alefest_coffee_v2 porte les modifications du modèle. Avançons d'un cran : la Pull Request s'ouvre. Nous inspectons d'abord le code source LikeC4 : les développeurs retrouvent la syntaxe familière d'un git diff textuel. Avançons encore d'un cran : le bot d'automatisation LikeC4 a posté le diff visuel avant/après. L'architecte commente la ligne de dépendance, le tech lead valide les contrats d'API, et l'équipe sécurité inspecte les flux sortants avant de donner son feu vert pour fusionner sur main. »
-- **Substance & Preuve :** Preuve tangible que l'architecture vit au cœur de GitHub/GitLab. La PR devient le lieu officiel de validation.
+  > « En revue de pull request, on veut comprendre ce qui change, pas relire toute l'architecture. Voici le comptoir avant. Voici le chemin mobile après : l'application festival, son backend et le service de notification. Superposons les états : les ajouts sont verts ; le comptoir reste disponible, son rôle devient un repli. Ce delta se limite au C2. Les détails de résilience seront relus séparément, sans brouiller cette décision. »
+- **Substance & Preuve :** Un diff de modèle explicite rend le périmètre d'une revue d'architecture visible ; il ne remplace pas le diff Git du code source.
 - **Beat narratif :** Intégration de l'architecture dans le flux naturel des développeurs.
 
 ---
@@ -601,7 +599,7 @@ Ce document reflète la réalité exacte du deck HTML projeté lors de la sessio
   - Titre : *Pourquoi pas juste du Mermaid ? L'image face au modèle*
   - Parcours intégré en 2 temps (pilotable au clavier ou par le bouton `Vue LikeC4 ↗`) :
     - *Étape 1 :* Vue Mermaid avec code source `.mmd` et diagramme visuel zoomable.
-    - *Étape 2 :* Bascule automatique sur la vue LikeC4 avec modèle `.c4` et cockpit interactif navigable en direct.
+    - *Étape 2 :* À gauche, les quatre relations asynchrones du modèle `.c4`. À droite, le même C2 que le Mermaid, tiré du modèle : mêmes 11 éléments, mêmes 19 relations, chacune typée. « C2 détaillé » ouvre la vue aux libellés complets.
 - **Action scénique :** Présenter d'abord la vue Mermaid (Étape 1). Appuyer sur la touche suivante pour basculer automatiquement sur la vue LikeC4 (Étape 2), démontrer la supériorité du graphe sémantique typé et manipuler le cockpit en direct devant l'audience.
 
 - **Mots-clés :**
@@ -696,16 +694,17 @@ Ce document reflète la réalité exacte du deck HTML projeté lors de la sessio
   - Message de conclusion : *Ne dessinez plus vos architectures : codez-les*
   - Badges : Architecture, Diagram as code, C4 Model, LikeC4
   - Signature : Alexis Scolan — Architecte technique
-  - QR Code menant directement à la présentation publique en ligne.
-- **Action scénique :** Regarder l'ensemble de la salle, voix chaleureuse et affirmée, pointer le QR Code.
+  - Deux QR codes alignés et séparés par le message de remerciement : support de présentation à gauche et questionnaire OpenFeedback à droite, également disponible sur le planning des conférences.
+- **Action scénique :** Regarder l'ensemble de la salle, voix chaleureuse et affirmée, indiquer les deux QR codes : support à gauche, avis OpenFeedback à droite.
 
 - **Mots-clés :**
     - Punchline finale : Ne dessinez plus vos architectures : codez-les !
     - Support complet via QR Code
+    - Avis à partager sur OpenFeedback
     - Place aux questions / réponses
 - **Verbatim oral (30 s) :**
-  > « Retenez une seule chose : la meilleure documentation d'architecture, c'est celle qui évolue au même rythme que vos systèmes. Ne dessinez plus vos architectures : codez-les ! Vous retrouverez l'ensemble de cette présentation et des liens en scannant ce QR code. Merci à tous pour votre attention, et je réponds avec grand plaisir à vos questions ! »
-- **Substance & Preuve :** Appel final aux questions / réponses et mise à disposition immédiate du support complet.
+  > « Retenez une seule chose : la meilleure documentation d'architecture, c'est celle qui évolue au même rythme que vos systèmes. Ne dessinez plus vos architectures : codez-les ! Le QR code de gauche donne accès au support ; celui de droite vous permet de partager votre avis sur OpenFeedback, également disponible sur le planning des conférences. Merci à tous pour votre attention, et je réponds avec grand plaisir à vos questions ! »
+- **Substance & Preuve :** Appel final aux questions / réponses, accès immédiat au support complet et collecte des retours sur OpenFeedback.
 - **Beat narratif :** Fermeture de la conférence sur la punchline initiale.
 
 ---

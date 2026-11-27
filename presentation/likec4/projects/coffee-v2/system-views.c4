@@ -17,8 +17,12 @@ views 'C1' {
     '''
 
     include festivalier, barista, festivalSystem, alefestCoffee
+    // Le contrat partenaire et son POST /orders décrivent le même échange métier.
+    include festivalSystem -> alefestCoffee with { title 'Transmet les commandes mobiles' }
 
-    autoLayout TopBottom
+    autoLayout LeftRight 210 110
+    rank same { festivalier, barista }
+    rank same { festivalSystem, alefestCoffee }
   }
 }
 
@@ -48,11 +52,58 @@ views 'C2' {
       navigateTo c3_components
     }
 
-    autoLayout TopBottom
+    include alefestCoffee.* -[calls]-> alefestCoffee.* with { multiple true }
+    include alefestCoffee.* -> alefestCoffee.database with { multiple true }
+    // En C2, garder le contrat du conteneur, pas sa réalisation déjà visible en C3.
+    exclude alefestCoffee.counterApp -> alefestCoffee.orderService.orderController
+    exclude alefestCoffee.orderService.* -> alefestCoffee.database.*
+
+    autoLayout TopBottom 140 200
+    rank same { alefestCoffee.counterApp, alefestCoffee.baristaScreen }
+    rank same { alefestCoffee.orderService, alefestCoffee.eventBus }
+    rank same { alefestCoffee.preparationService, alefestCoffee.database }
 
     style alefestCoffee.eventBus {
       color amber
     }
+  }
+
+  // Même C2 en cartes compactes, calé sur la disposition V1 pour la comparaison à l'écran.
+  // Vue non scopée : une seconde vue « of alefestCoffee » détournerait la navigation par défaut.
+  view c2_compact {
+    title 'Coffee V2 - Containers (compact)'
+    description '''
+      Même périmètre que le C2 complet (13 nœuds, 19 relations), en cartes compactes.
+      Usagers en haut, Commandes → RabbitMQ → Préparation au centre, PostgreSQL en bas, comme en V1.
+    '''
+
+    include festivalier, barista
+    include festivalSystem, festivalSystem.*
+    include alefestCoffee, alefestCoffee.*
+    include alefestCoffee.orderService with { navigateTo c3_components }
+    include alefestCoffee.preparationService with { navigateTo c3_components }
+    include alefestCoffee.eventBus with { navigateTo c3_components }
+    include alefestCoffee.database with { navigateTo c3_components }
+
+    include alefestCoffee.* -[calls]-> alefestCoffee.* with { multiple true }
+    include alefestCoffee.* -> alefestCoffee.database with { multiple true }
+    exclude alefestCoffee.counterApp -> alefestCoffee.orderService.orderController
+    exclude alefestCoffee.orderService.* -> alefestCoffee.database.*
+    // Libellé replié sur deux lignes : il tient entre les trois liaisons parallèles écran ↔ préparation.
+    include alefestCoffee.preparationService -> alefestCoffee.baristaScreen with {
+      title 'Push WebSocket
+file temps réel'
+    }
+
+    style * {
+      size xs
+      textSize md
+      iconPosition top
+    }
+    style alefestCoffee.eventBus {
+      color amber
+    }
+    autoLayout TopBottom 70 90
   }
 }
 
@@ -143,7 +194,12 @@ views 'C3' {
     include alefestCoffee.eventBus.*
     include alefestCoffee.preparationService.*
 
-    autoLayout TopBottom
+    include alefestCoffee.orderService.outboxRelay -> alefestCoffee.database.outboxEventsTable with { multiple true }
+    include alefestCoffee.baristaScreen -> alefestCoffee.preparationService with { multiple true }
+    include alefestCoffee.preparationService -> alefestCoffee.database with { multiple true }
+
+    autoLayout TopBottom 160 160
+    rank same { alefestCoffee.eventBus.ordersPlacedQueue, alefestCoffee.eventBus.statusQueue }
 
     style alefestCoffee.eventBus.ordersPlacedQueue {
       color green

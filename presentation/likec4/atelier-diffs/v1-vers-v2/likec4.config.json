@@ -1,0 +1,8 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "alefest-diff-v1-v2",
+  "title": "AleFest Coffee — V1 → V2 en un seul diff",
+  "include": { "paths": ["../../projects/shared"] },
+  "imageAliases": { "@": "../../projects/shared/images/" },
+  "styles": { "defaults": { "view": { "routing": "ortho" } } }
+}

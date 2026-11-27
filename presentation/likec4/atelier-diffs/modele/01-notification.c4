@@ -1,0 +1,16 @@
+diff notification '01 · Prévenir le festivalier' {
+  description 'Extrait de la V2 : le stand publie déjà order.ready. Un nouveau service transforme cet événement en notification.'
+  add {
+    extend alefestCoffee {
+      notificationService = Service 'Notifications' {
+        description 'Consomme order.ready et envoie un push au téléphone.'
+        technology 'Firebase Cloud Messaging'
+      }
+    }
+    extend festivalSystem {
+      festivalApp = App 'Application Festival'
+    }
+    alefestCoffee.eventBus -[async]-> alefestCoffee.notificationService 'Livrer order.ready'
+    alefestCoffee.notificationService -[calls]-> festivalSystem.festivalApp 'Envoyer le push'
+  }
+}

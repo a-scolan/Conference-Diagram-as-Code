@@ -35,6 +35,11 @@ views 'C2' {
     include alefestCoffee ->
     include festivalier -> alefestCoffee.counterApp
 
+    include alefestCoffee.* -[calls]-> alefestCoffee.* with { multiple true }
+    include alefestCoffee.* -> alefestCoffee.database with { multiple true }
+
+    autoLayout TopBottom 140 200
+    rank same { alefestCoffee.orderService, alefestCoffee.eventBus, alefestCoffee.preparationService }
   }
 }
 

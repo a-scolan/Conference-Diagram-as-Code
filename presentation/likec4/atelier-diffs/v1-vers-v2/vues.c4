@@ -1,0 +1,80 @@
+// Vues de la V2 : en As-is, les références aux éléments ajoutés par le diff sont ignorées.
+views {
+  view index extends c2_containers {
+    title 'Départ · V1 → V2 sur tout le stand'
+  }
+}
+
+views 'C1' {
+  view c1_context {
+    title 'C1 · Contexte'
+    include festivalier, barista, festivalSystem, alefestCoffee
+    autoLayout TopBottom
+  }
+}
+
+views 'C2' {
+  view c2_containers of alefestCoffee {
+    title 'C2 · Tout le stand (lecture globale)'
+    include festivalier, barista, festivalSystem, festivalSystem.*, alefestCoffee.*
+    include -> alefestCoffee
+    include alefestCoffee ->
+    autoLayout TopBottom
+    style alefestCoffee.eventBus {
+      color amber
+    }
+  }
+
+  view c2_mobile {
+    title 'C2 · Le chemin mobile seulement (lecture ciblée)'
+    include festivalier, festivalSystem.festivalApp, festivalSystem.festivalService,
+            alefestCoffee.counterApp, alefestCoffee.orderService,
+            alefestCoffee.eventBus, alefestCoffee.notificationService
+    autoLayout LeftRight
+  }
+}
+
+views 'C3' {
+  view c3_components of alefestCoffee {
+    title 'C3 · Composants (le choc structurel)'
+    include festivalier, barista, festivalSystem, alefestCoffee
+    include festivalSystem.*
+    include alefestCoffee.counterApp, alefestCoffee.baristaScreen, alefestCoffee.notificationService
+    include alefestCoffee.orderService, alefestCoffee.database, alefestCoffee.eventBus, alefestCoffee.preparationService
+    include alefestCoffee.orderService.*, alefestCoffee.database.*, alefestCoffee.eventBus.*, alefestCoffee.preparationService.*
+    autoLayout TopBottom
+    style alefestCoffee.eventBus.deadLetterQueue {
+      color red
+    }
+  }
+}
+
+views 'Use Cases' {
+  dynamic view order_mobile_flow {
+    title 'Parcours mobile (tronqué en As-is)'
+    festivalier -> festivalSystem.festivalApp 'Commande un flat white'
+    festivalSystem.festivalApp -> festivalSystem.festivalService 'POST /orders'
+    festivalSystem.festivalService -> alefestCoffee.orderService 'POST /orders'
+    alefestCoffee.orderService -> alefestCoffee.eventBus 'order.placed'
+    alefestCoffee.eventBus -> alefestCoffee.preparationService 'order.placed'
+    alefestCoffee.preparationService -> alefestCoffee.baristaScreen 'WebSocket push file'
+    alefestCoffee.baristaScreen -> barista 'Affiche commande'
+    barista -> alefestCoffee.preparationService 'PATCH ready'
+    alefestCoffee.preparationService -> alefestCoffee.eventBus 'order.ready'
+    alefestCoffee.eventBus -> alefestCoffee.notificationService 'order.ready'
+    alefestCoffee.notificationService -> festivalSystem.festivalApp 'Push : votre café est prêt'
+    festivalSystem.festivalApp -> festivalier 'Notification reçue'
+    include festivalSystem, alefestCoffee
+  }
+
+  dynamic view order_counter_flow {
+    title 'Parcours comptoir (identique avant et après)'
+    festivalier -> alefestCoffee.counterApp 'Commande au comptoir'
+    alefestCoffee.counterApp -> alefestCoffee.orderService 'POST /orders'
+    alefestCoffee.orderService -> alefestCoffee.eventBus 'order.placed'
+    alefestCoffee.eventBus -> alefestCoffee.preparationService 'order.placed'
+    alefestCoffee.preparationService -> alefestCoffee.baristaScreen 'WebSocket push'
+    alefestCoffee.baristaScreen -> barista 'Affiche dans la file'
+    include alefestCoffee
+  }
+}

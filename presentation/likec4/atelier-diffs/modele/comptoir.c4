@@ -1,0 +1,39 @@
+// Extrait autonome du comptoir V1. Les libellés sont raccourcis pour la projection.
+specification {
+  element Actor { style { shape person } }
+  element System
+  element App { style { shape browser } }
+  element Service
+  element Queue { style { shape queue } }
+  element Database { style { shape storage } }
+  relationship uses
+  relationship calls
+  relationship async { line dashed }
+  tag mobile
+}
+
+model {
+  festivalier = Actor 'Festivalier'
+  barista = Actor 'Barista'
+  festivalSystem = System 'Système Festival'
+  alefestCoffee = System 'Stand AleFest Coffee' {
+    counterApp = App 'Comptoir'
+    baristaScreen = App 'Écran barista'
+    orderService = Service 'Commandes'
+    preparationService = Service 'Préparation'
+    eventBus = Queue 'RabbitMQ' {
+      metadata { audience 'stand' }
+    }
+    database = Database 'PostgreSQL'
+
+    counterApp -[calls]-> orderService 'Créer la commande'
+    counterApp -[calls]-> orderService 'Consulter le statut'
+    orderService -[calls]-> database 'Enregistrer la commande'
+    orderService -[async]-> eventBus 'Publier order.placed'
+    eventBus -[async]-> preparationService 'Livrer order.placed'
+    preparationService -[async]-> eventBus 'Publier order.ready'
+    baristaScreen -[calls]-> preparationService 'Suivre la file'
+  }
+  festivalier -[uses]-> alefestCoffee.counterApp 'Commander au stand'
+  barista -[uses]-> alefestCoffee.baristaScreen 'Voir les cafés à préparer'
+}

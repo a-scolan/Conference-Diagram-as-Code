@@ -1,0 +1,57 @@
+views {
+  view index extends notification_ciblee {
+    title 'Départ · Qui prévient le festivalier ?'
+  }
+}
+
+views 'C2' {
+  view notification_ciblee {
+    title '01a · Qui prévient le festivalier ?'
+    // Le cadre du stand est inclus pour exister aussi en As-is : en 1.61.0, un cadre
+    // qui n'apparaît qu'en To-be masque ses enfants inchangés dans le mode As-is.
+    include alefestCoffee, alefestCoffee.preparationService, alefestCoffee.eventBus,
+            alefestCoffee.notificationService, festivalSystem.festivalApp
+    // Un seul événement à suivre ; la livraison de order.placed reste dans la vue large.
+    exclude alefestCoffee.eventBus -> alefestCoffee.preparationService
+    autoLayout LeftRight
+  }
+  view ensemble {
+    title '01b · Même changement, tout le comptoir'
+    include festivalier, barista, alefestCoffee, alefestCoffee.*, festivalSystem, festivalSystem.*
+    autoLayout TopBottom
+  }
+  view poste {
+    title '02 · Où le barista lit-il la file ?'
+    include barista, alefestCoffee.baristaScreen, alefestCoffee.preparationService, alefestCoffee.tablette
+    autoLayout LeftRight
+  }
+  view suivi {
+    title '03 · Qui prend l’initiative du suivi ?'
+    include alefestCoffee.counterApp, alefestCoffee.orderService
+    include alefestCoffee.counterApp -> alefestCoffee.orderService with { multiple true }
+    autoLayout LeftRight
+  }
+}
+
+views 'C3' {
+  view futur of alefestCoffee.notificationService {
+    title 'Le service Notifications et ses voisins (cible)'
+    include alefestCoffee.notificationService, alefestCoffee.eventBus, festivalSystem.festivalApp
+    autoLayout LeftRight
+  }
+  // LikeC4 1.61.0 calcule « futur » mais l'application ne l'ouvre pas (View not found).
+  // Même contenu sans « of » : la vue existe en As-is (RabbitMQ seul) et se remplit en To-be.
+  view futur_visible {
+    title 'Notifications et voisins (sans « of »)'
+    include alefestCoffee, alefestCoffee.notificationService, alefestCoffee.eventBus, festivalSystem.festivalApp
+    autoLayout LeftRight
+  }
+}
+
+views 'Use Cases' {
+  dynamic view prise_en_charge {
+    title 'Prise en charge au stand'
+    barista -> alefestCoffee.baristaScreen 'Consulte la file'
+    alefestCoffee.baristaScreen -> alefestCoffee.preparationService 'Suit la préparation'
+  }
+}

@@ -1,0 +1,5 @@
+# Les paquets vivent dans le store global pnpm : presentation/node_modules ne contient que des liens.
+enableGlobalVirtualStore: true
+minimumReleaseAgeExclude:
+  - '@likec4/log@1.61.1'
+  - likec4@1.61.1

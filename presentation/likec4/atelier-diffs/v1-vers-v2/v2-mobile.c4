@@ -1,0 +1,66 @@
+// Partie C2 du delta réel entre coffee-v1 et coffee-v2.
+// Les réécritures de titres, descriptions et icônes de la V2 ne sont pas reproduites :
+// un diff ne sait pas modifier ces champs sans supprimer puis recréer l'élément.
+diff v2 'V1 → V2 · Le Café Mobile' {
+  description 'Commande mobile via le Système Festival, notifications push, puis composants C3 de résilience.'
+
+  remove {
+    // Le comptoir devient un repli : seul le libellé change, il faut retirer puis rajouter la relation.
+    festivalier -[uses]-> alefestCoffee.counterApp 'Passe sa commande au comptoir'
+  }
+
+  add {
+    extend festivalSystem {
+      festivalApp = Container_MobileApp 'Application Festival' {
+        technology 'React Native, Expo'
+        style {
+          icon @/lucide-static/smartphone.svg
+        }
+
+        description '''
+          Application mobile officielle utilisée par les festivaliers.
+        '''
+      }
+
+      festivalService = Container_Api 'Service Festival' {
+        technology 'Node.js, Express'
+        style {
+          icon @/lucide-static/server.svg
+        }
+
+        description '''
+          Backend partenaire qui expose les APIs festival.
+        '''
+      }
+    }
+
+    extend alefestCoffee {
+      notificationService = Container_Api 'Service Notification' {
+        technology 'Node.js, Firebase Admin SDK, RabbitMQ client'
+        style {
+          icon @/lucide-static/bell-ring.svg
+        }
+
+        description '''
+          Consomme les événements de statut et envoie les notifications push.
+        '''
+      }
+    }
+
+    festivalSystem.festivalApp -[calls]-> festivalSystem.festivalService 'API mobile festival' {
+      technology 'HTTPS'
+    }
+    alefestCoffee.eventBus -[async]-> alefestCoffee.notificationService 'Livre order.preparing / order.ready' {
+      technology 'AMQP'
+    }
+    alefestCoffee.notificationService -[uses]-> festivalSystem.festivalApp 'Envoie push notification' {
+      technology 'Firebase Cloud Messaging'
+    }
+
+    festivalier -[uses]-> festivalSystem.festivalApp 'Commande mobile et suivi'
+    festivalier -[uses]-> alefestCoffee.counterApp 'Commande au comptoir (fallback)'
+    festivalSystem.festivalService -[uses]-> alefestCoffee.orderService 'Intégration des commandes partenaire' {
+      technology 'HTTPS'
+    }
+  }
+}

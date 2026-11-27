@@ -262,6 +262,16 @@ On compact mobile screens in landscape orientation (smartphones 375px–430px he
 - `.mermaid-wrap` must use `flex: 1 1 auto; max-height: none; min-height: 0;` to give the diagram maximum room.
 - Footers and proof banners must use tight padding and smaller type (10–11px) to prevent vertical overflow.
 
+## Dense flowcharts in a slide pane (dagre)
+
+A dense `flowchart TD` usually fits a slide pane by **height**, not width: every extra rank shrinks the whole diagram. Measure the rendered labels at 1920 × 1080 before you style anything.
+
+- **Render inside the styled container when you measure.** Call `mermaid.render(id, src, container)` (or `mermaid.run()` on the real `.mermaid` element) so the deck CSS applies during text measurement. A bare render reports false clipping and wrong sizes.
+- **Subgraphs cost ranks.** Dagre adds border ranks around each cluster and can break the rank order you want. With 10+ nodes, drop the subgraphs and keep the boundaries as `%%` comments plus node colours (`classDef`) when the pane is too short.
+- **Cycles follow source order.** Dagre breaks cycles with a depth-first walk over node declaration order, then each node's outgoing edges in declaration order. The edge it reverses decides which node sits higher. If declaration order cannot satisfy two cycles at once, add an invisible link (`A ~~~ B`) to pin the missing ordering. It adds no arrow or label.
+- **Label length is free until the width limit.** In a height-bound pane, medium labels (`POST /orders`, `publie order.placed`) cost nothing until the natural width nears the pane width. LR direction on the same graph is usually worse.
+- **Keep both copies identical.** When the slide shows the `.mmd` source next to the rendered diagram, change both blocks together and validate the source.
+
 ## Anti-patterns
 
 ```css

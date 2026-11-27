@@ -865,6 +865,7 @@
   .slide--bleed .slide__subtitle { color: #e2edf7; }
 
   /* ============ SLIDE TYPE: EMBED (local HTML iframe) ============ */
+  /* Project a focused LikeC4 view; on landscape phones, use named paths if its labels no longer fit and link to the interactive graph. See references/likec4-embed.md. */
   .slide--embed { padding: clamp(24px, 4vh, 48px) clamp(24px, 4vw, 60px); }
   .slide--embed .slide__heading { margin-bottom: clamp(8px, 1.5vh, 20px); }
   .embed-wrap {
@@ -1083,6 +1084,52 @@
 
   .resource-item__body a:hover {
     color: var(--accent);
+  }
+
+  /* The central message separates the two QR codes; cards share their rows. */
+  .outro-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    column-gap: clamp(16px, 2.4vw, 36px);
+  }
+  .outro-main {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    min-width: 0;
+    text-align: center;
+  }
+  .outro-qr-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    justify-items: center;
+    min-width: 0;
+  }
+  .outro-qr-card--support { grid-column: 1; }
+  .outro-qr-card--feedback { grid-column: 3; }
+  .outro-qr__title { align-self: end; max-width: 100%; overflow-wrap: anywhere; }
+  .outro-qr__url { align-self: start; }
+  @media (max-width: 900px) {
+    .outro-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      column-gap: clamp(8px, 1.5vw, 16px);
+    }
+  }
+  @media screen and (orientation: portrait) and (max-width: 600px) {
+    .outro-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: 8px 0; }
+    .outro-main { grid-column: 1; grid-row: 2; }
+    .outro-qr-card {
+      grid-template-columns: minmax(70px, 0.8fr) minmax(0, 2fr);
+      grid-template-rows: auto auto;
+      column-gap: 8px;
+    }
+    .outro-qr-card--support { grid-column: 1; grid-row: 1; }
+    .outro-qr-card--feedback { grid-column: 1; grid-row: 3; }
+    .outro-qr-card .qr-spotlight { grid-column: 1; grid-row: 1 / span 2; width: min(100%, 88px); }
+    .outro-qr__title { grid-column: 2; grid-row: 1; }
+    .outro-qr__url { grid-column: 2; grid-row: 2; }
   }
 
   .qr-spotlight {
