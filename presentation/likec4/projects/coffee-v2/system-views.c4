@@ -98,7 +98,7 @@ file temps réel'
     style * {
       size xs
       textSize md
-      iconPosition top
+      icon none
     }
     style alefestCoffee.eventBus {
       color amber
